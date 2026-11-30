@@ -1,6 +1,7 @@
 .paper-list-page {
   min-height: 100vh;
-  padding: 28px 20px 48px;
+  // 底部留出固定分页条的高度
+  padding: 28px 20px 96px;
   background: #f5f7fb;
 
   &__inner {
@@ -15,6 +16,19 @@
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 18px;
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgb(15 23 42 / 4%);
   }
 
   &__card {
@@ -32,5 +46,20 @@
   &__score {
     font-weight: 600;
     color: #4f46e5;
+  }
+
+  // 分页条固定在浏览器底部
+  &__pagination {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    padding: 10px 20px;
+    background: rgb(255 255 255 / 94%);
+    border-top: 1px solid #e2e8f0;
+    backdrop-filter: blur(6px);
   }
 }

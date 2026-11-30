@@ -51,6 +51,111 @@
     }
   }
 
+  // 大题锚点：滚动定位时留出上边距，避免贴顶
+  &__anchor {
+    scroll-margin-top: 24px;
+  }
+
+  // 右侧题型目录小窗
+  &__toc {
+    position: fixed;
+    top: 96px;
+    right: 16px;
+    z-index: 9; // 低于底部交卷栏，避免遮挡
+    box-sizing: border-box;
+    width: 184px;
+    max-height: calc(100vh - 260px);
+    padding: 12px;
+    overflow: auto;
+    background: rgb(255 255 255 / 96%);
+    border-radius: 14px;
+    box-shadow: 0 12px 30px rgb(15 23 42 / 10%);
+    backdrop-filter: blur(6px);
+
+    // 窗口较窄时默认隐藏，可通过右下角按钮展开
+    @media (max-width: 1279px) {
+      display: none;
+    }
+  }
+
+  // 窄屏展开态
+  &__toc--open {
+    @media (max-width: 1279px) {
+      display: block;
+      top: 72px;
+      right: 12px;
+      width: 176px;
+      max-height: calc(100vh - 220px);
+    }
+  }
+
+  // 目录开关按钮，仅窄屏显示
+  &__toc-toggle {
+    display: none;
+
+    @media (max-width: 1279px) {
+      right: 24px;
+      bottom: 168px;
+      display: inline-flex;
+    }
+  }
+
+  &__toc-title {
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  &__toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__toc-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 13px;
+    color: #475569;
+    text-align: left;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    transition: background-color 0.2s, color 0.2s;
+
+    &:hover {
+      color: #4f46e5;
+      background: rgb(79 70 229 / 8%);
+    }
+
+    &--active {
+      font-weight: 600;
+      color: #4f46e5;
+      background: rgb(79 70 229 / 12%);
+    }
+  }
+
+  &__toc-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__toc-count {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
   &__footer {
     position: fixed;
     left: 0;
@@ -58,17 +163,29 @@
     bottom: 0;
     z-index: 10;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 24px;
+    gap: 16px 24px;
     padding: 14px 20px;
     background: rgb(255 255 255 / 92%);
     border-top: 1px solid #e2e8f0;
     backdrop-filter: blur(6px);
+
+    .ant-checkbox-wrapper {
+      font-size: 13px;
+      color: #475569;
+    }
   }
 
   &__saving {
     font-size: 13px;
     color: #94a3b8;
+  }
+
+  // 回到顶部浮钮，抬高避免压住底部交卷栏
+  &__backtop {
+    right: 28px;
+    bottom: 96px;
   }
 }

@@ -1,5 +1,22 @@
 import type { QuestionData } from './question'
 
+/** 试卷列表查询参数，字段均可选 */
+export interface PaperQuery {
+  pageNum?: number
+  pageSize?: number
+  /** 科目，精确匹配 */
+  subject?: string
+  /** 试卷名称，模糊匹配 */
+  title?: string
+}
+
+/** 试卷下拉选项 */
+export interface PaperOption {
+  paperId: number
+  title: string
+  subject?: string
+}
+
 export interface PaperImportResult {
   taskId: number
   paperId: number

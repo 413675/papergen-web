@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   App as AntdApp,
   Button,
@@ -9,6 +9,7 @@ import {
   Input,
   InputNumber,
   Modal,
+  Pagination,
   Popconfirm,
   Select,
   Space,
@@ -25,10 +26,10 @@ import {
   UpOutlined,
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
-import { reassemblePaper } from '@/api/paper'
+import { fetchPaperOptions, fetchPaperSubjects, reassemblePaper } from '@/api/paper'
 import { deleteWrongQuestion, deleteWrongQuestions, fetchWrongQuestions } from '@/api/wrong'
 import QuestionRenderer from '@/components/Question'
-import type { PaperReassembleParam } from '@/types/paper'
+import type { PaperOption, PaperReassembleParam } from '@/types/paper'
 import type { WrongQuestionItem } from '@/types/wrong'
 import './index.scss'
 
@@ -48,11 +49,18 @@ const TYPE_COLORS: Record<string, string> = {
   comprehensive: 'geekblue',
 }
 
+const PAGE_SIZE_OPTIONS = [10, 20, 50]
+
 export default function WrongQuestionsPage() {
   const navigate = useNavigate()
   const { message } = AntdApp.useApp()
   const [items, setItems] = useState<WrongQuestionItem[]>([])
+  const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [pageNum, setPageNum] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
+  // 用于在页码/筛选不变时（删除后、点击刷新）重新拉取列表
+  const [reloadKey, setReloadKey] = useState(0)
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [reassembleOpen, setReassembleOpen] = useState(false)
@@ -60,73 +68,47 @@ export default function WrongQuestionsPage() {
   const [form] = Form.useForm<PaperReassembleParam>()
   const [subjectFilter, setSubjectFilter] = useState<string>()
   const [paperFilter, setPaperFilter] = useState<number>()
-
-  // 按科目聚合，重组试卷只允许使用同一科目
-  const subjectOptions = useMemo(() => {
-    const counter = new Map<string, number>()
-    items.forEach((item) => {
-      const subject = item.subject?.trim()
-      if (subject) {
-        counter.set(subject, (counter.get(subject) ?? 0) + 1)
-      }
-    })
-    return Array.from(counter.entries())
-      .sort((a, b) => b[1] - a[1])
-      .map(([subject, count]) => ({
-        value: subject,
-        label: `${subject}（${count} 道）`,
-        count,
-      }))
-  }, [items])
-
-  // 按来源试卷聚合，用于筛选
-  const paperOptions = useMemo(() => {
-    const counter = new Map<number, { title: string; count: number }>()
-    items.forEach((item) => {
-      if (item.paperId && item.paperTitle) {
-        const current = counter.get(item.paperId)
-        counter.set(item.paperId, { title: item.paperTitle, count: (current?.count ?? 0) + 1 })
-      }
-    })
-    return Array.from(counter.entries())
-      .sort((a, b) => b[1].count - a[1].count)
-      .map(([paperId, { title, count }]) => ({
-        value: paperId,
-        label: `${title}（${count} 道）`,
-      }))
-  }, [items])
+  // 筛选下拉选项来自后端，一次加载
+  const [subjects, setSubjects] = useState<string[]>([])
+  const [paperOptions, setPaperOptions] = useState<PaperOption[]>([])
 
   const hasFilter = Boolean(subjectFilter || paperFilter)
 
-  const filteredItems = useMemo(
-    () =>
-      items.filter(
-        (item) =>
-          (!subjectFilter || item.subject === subjectFilter) &&
-          (!paperFilter || item.paperId === paperFilter),
-      ),
-    [items, subjectFilter, paperFilter],
-  )
-
-  const load = async () => {
-    setLoading(true)
-    try {
-      setItems(await fetchWrongQuestions())
-      setSelectedIds(new Set())
-    } catch (error) {
-      message.error((error as Error).message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
     let alive = true
-    fetchWrongQuestions()
+    fetchPaperSubjects()
       .then((data) => {
         if (alive) {
-          setItems(data)
+          setSubjects(data)
         }
+      })
+      .catch(() => {
+        /* 科目选项加载失败不阻塞列表 */
+      })
+    fetchPaperOptions()
+      .then((data) => {
+        if (alive) {
+          setPaperOptions(data)
+        }
+      })
+      .catch(() => {
+        /* 试卷选项加载失败不阻塞列表 */
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  // 服务端分页列表
+  useEffect(() => {
+    let alive = true
+    fetchWrongQuestions({ pageNum, pageSize, subject: subjectFilter, paperId: paperFilter })
+      .then((data) => {
+        if (!alive) {
+          return
+        }
+        setItems(data.records)
+        setTotal(data.total)
       })
       .catch((error: Error) => {
         if (alive) {
@@ -141,7 +123,7 @@ export default function WrongQuestionsPage() {
     return () => {
       alive = false
     }
-  }, [message])
+  }, [pageNum, pageSize, subjectFilter, paperFilter, reloadKey, message])
 
   const toggleAnswer = (id: number) => {
     setExpanded((prev) => {
@@ -155,32 +137,45 @@ export default function WrongQuestionsPage() {
     })
   }
 
+  // 切换筛选时回到第一页并清空勾选
   const handleSubjectFilterChange = (value?: string) => {
+    setLoading(true)
     setSubjectFilter(value)
+    setPageNum(1)
     setSelectedIds(new Set())
   }
 
   const handlePaperFilterChange = (value?: number) => {
+    setLoading(true)
     setPaperFilter(value)
+    setPageNum(1)
     setSelectedIds(new Set())
   }
 
   const clearFilters = () => {
+    setLoading(true)
     setSubjectFilter(undefined)
     setPaperFilter(undefined)
+    setPageNum(1)
     setSelectedIds(new Set())
+  }
+
+  // 删除后刷新：当前页删空且不在第一页时自动回退一页
+  const refreshAfterDelete = (deletedCount: number) => {
+    setLoading(true)
+    setSelectedIds(new Set())
+    if (items.length <= deletedCount && pageNum > 1) {
+      setPageNum((prev) => Math.max(1, prev - 1))
+    } else {
+      setReloadKey((key) => key + 1)
+    }
   }
 
   const handleDelete = async (item: WrongQuestionItem) => {
     try {
       await deleteWrongQuestion(item.wrongQuestionId)
-      setItems((prev) => prev.filter((row) => row.wrongQuestionId !== item.wrongQuestionId))
-      setSelectedIds((prev) => {
-        const next = new Set(prev)
-        next.delete(item.wrongQuestionId)
-        return next
-      })
       message.success('错题已删除')
+      refreshAfterDelete(1)
     } catch (error) {
       message.error((error as Error).message)
     }
@@ -205,20 +200,19 @@ export default function WrongQuestionsPage() {
     const ids = Array.from(selectedIds)
     try {
       await deleteWrongQuestions(ids)
-      setItems((prev) => prev.filter((row) => !selectedIds.has(row.wrongQuestionId)))
-      setSelectedIds(new Set())
       message.success(`已删除 ${ids.length} 道错题`)
+      refreshAfterDelete(ids.length)
     } catch (error) {
       message.error((error as Error).message)
     }
   }
 
   const applyDefaultConfig = () => {
-    const first = subjectOptions[0]
+    const first = subjects[0]
     form.setFieldsValue({
-      subject: first?.value,
-      title: first ? `${first.value}·错题重组卷` : '',
-      questionCount: first?.count,
+      subject: first,
+      title: first ? `${first}·错题重组卷` : '',
+      questionCount: undefined,
       durationMinutes: 60,
     })
   }
@@ -229,11 +223,7 @@ export default function WrongQuestionsPage() {
   }
 
   const handleSubjectChange = (subject: string) => {
-    const option = subjectOptions.find((item) => item.value === subject)
-    form.setFieldsValue({
-      title: `${subject}·错题重组卷`,
-      questionCount: option?.count,
-    })
+    form.setFieldsValue({ title: `${subject}·错题重组卷` })
   }
 
   const handleReassemble = async () => {
@@ -269,8 +259,7 @@ export default function WrongQuestionsPage() {
                 错题本
               </Typography.Title>
               <Typography.Text type="secondary">
-                共 {items.length} 道错题
-                {hasFilter ? `，当前筛选出 ${filteredItems.length} 道` : ''}
+                共 {total} 道错题{hasFilter ? '（已筛选）' : ''}
                 ，按最近错误时间排序，可展开查看答案与解析
               </Typography.Text>
             </div>
@@ -279,7 +268,7 @@ export default function WrongQuestionsPage() {
             <Button
               type="primary"
               icon={<PlusOutlined />}
-              disabled={subjectOptions.length === 0}
+              disabled={subjects.length === 0}
               onClick={openReassembleModal}
             >
               重组试卷
@@ -296,117 +285,158 @@ export default function WrongQuestionsPage() {
                 批量删除{selectedIds.size > 0 ? `（${selectedIds.size}）` : ''}
               </Button>
             </Popconfirm>
-            <Button icon={<ReloadOutlined />} onClick={() => void load()} loading={loading}>
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={() => {
+                setLoading(true)
+                setSelectedIds(new Set())
+                setReloadKey((key) => key + 1)
+              }}
+              loading={loading}
+            >
               刷新
             </Button>
           </Space>
         </div>
 
-        {!loading && items.length > 0 && (
-          <div className="wrong-questions-page__filters">
-            <Space size={8} wrap>
-              <Select
-                allowClear
-                placeholder="全部科目"
-                style={{ width: 180 }}
-                value={subjectFilter}
-                options={subjectOptions.map(({ value, label }) => ({ value, label }))}
-                onChange={handleSubjectFilterChange}
-              />
-              <Select
-                allowClear
-                showSearch
-                optionFilterProp="label"
-                placeholder="全部试卷"
-                style={{ width: 260 }}
-                value={paperFilter}
-                options={paperOptions}
-                onChange={handlePaperFilterChange}
-              />
-              {hasFilter && (
-                <Button type="link" onClick={clearFilters}>
-                  清除筛选
-                </Button>
-              )}
-            </Space>
-            <Typography.Text type="secondary">
-              {hasFilter ? `筛选出 ${filteredItems.length} 道` : `共 ${items.length} 道`}
-            </Typography.Text>
-          </div>
-        )}
+        <div className="wrong-questions-page__filters">
+          <Space size={8} wrap>
+            <Select
+              allowClear
+              placeholder="全部科目"
+              style={{ width: 180 }}
+              value={subjectFilter}
+              options={subjects.map((subject) => ({ value: subject, label: subject }))}
+              onChange={handleSubjectFilterChange}
+            />
+            <Select
+              allowClear
+              showSearch
+              optionFilterProp="label"
+              placeholder="全部试卷"
+              style={{ width: 260 }}
+              value={paperFilter}
+              options={paperOptions.map((paper) => ({
+                value: paper.paperId,
+                label: paper.title,
+              }))}
+              onChange={handlePaperFilterChange}
+            />
+            {hasFilter && (
+              <Button type="link" onClick={clearFilters}>
+                清除筛选
+              </Button>
+            )}
+          </Space>
+          <Typography.Text type="secondary">共 {total} 道</Typography.Text>
+        </div>
 
         {loading ? (
           <div className="wrong-questions-page__loading">
             <Spin size="large" tip="正在加载错题..." />
           </div>
-        ) : items.length === 0 ? (
-          <Card variant="borderless" className="wrong-questions-page__empty">
-            <Empty description="还没有错题，交卷后答错的客观题会自动收录到这里" />
-          </Card>
-        ) : filteredItems.length === 0 ? (
-          <Card variant="borderless" className="wrong-questions-page__empty">
-            <Empty description="当前筛选条件下没有错题">
-              <Button onClick={clearFilters}>清除筛选</Button>
-            </Empty>
-          </Card>
+        ) : total === 0 ? (
+          hasFilter ? (
+            <Card variant="borderless" className="wrong-questions-page__empty">
+              <Empty description="当前筛选条件下没有错题">
+                <Button onClick={clearFilters}>清除筛选</Button>
+              </Empty>
+            </Card>
+          ) : (
+            <Card variant="borderless" className="wrong-questions-page__empty">
+              <Empty description="还没有错题，交卷后答错的客观题会自动收录到这里" />
+            </Card>
+          )
         ) : (
-          <div className="wrong-questions-page__list">
-            {filteredItems.map((item, index) => {
-              const showAnswer = expanded.has(item.wrongQuestionId)
-              return (
-                <Card
-                  key={item.wrongQuestionId}
-                  variant="borderless"
-                  className="wrong-questions-page__item"
-                  title={
-                    <div className="wrong-questions-page__meta">
-                      <Checkbox
-                        checked={selectedIds.has(item.wrongQuestionId)}
-                        onChange={() => toggleSelect(item.wrongQuestionId)}
-                      />
-                      <Tag color={TYPE_COLORS[item.type] ?? 'default'}>
-                        {TYPE_LABELS[item.type] ?? item.type}
-                      </Tag>
-                      {item.subject && <Tag color="blue">{item.subject}</Tag>}
-                      <Tag color="error">错 {item.wrongCount} 次</Tag>
-                      {item.mastered === 1 && <Tag color="success">已掌握</Tag>}
-                      {item.paperTitle && (
-                        <span className="wrong-questions-page__paper">来源：{item.paperTitle}</span>
-                      )}
-                    </div>
-                  }
-                  extra={
-                    <Space size={4}>
-                      <Button
-                        type="link"
-                        icon={showAnswer ? <UpOutlined /> : <DownOutlined />}
-                        onClick={() => toggleAnswer(item.wrongQuestionId)}
-                      >
-                        {showAnswer ? '收起答案' : '查看答案'}
-                      </Button>
-                      <Popconfirm
-                        title="删除这道错题？"
-                        description="删除后不可恢复，后续答错会重新收录。"
-                        okText="删除"
-                        okButtonProps={{ danger: true }}
-                        cancelText="取消"
-                        onConfirm={() => void handleDelete(item)}
-                      >
-                        <Button type="link" danger icon={<DeleteOutlined />}>
-                          删除
+          <>
+            <div className="wrong-questions-page__list">
+              {items.map((item, index) => {
+                const showAnswer = expanded.has(item.wrongQuestionId)
+                return (
+                  <Card
+                    key={item.wrongQuestionId}
+                    variant="borderless"
+                    className="wrong-questions-page__item"
+                    title={
+                      <div className="wrong-questions-page__meta">
+                        <Checkbox
+                          checked={selectedIds.has(item.wrongQuestionId)}
+                          onChange={() => toggleSelect(item.wrongQuestionId)}
+                        />
+                        <Tag color={TYPE_COLORS[item.type] ?? 'default'}>
+                          {TYPE_LABELS[item.type] ?? item.type}
+                        </Tag>
+                        {item.subject && <Tag color="blue">{item.subject}</Tag>}
+                        <Tag color="error">错 {item.wrongCount} 次</Tag>
+                        {item.mastered === 1 && <Tag color="success">已掌握</Tag>}
+                        {item.paperTitle && (
+                          <span className="wrong-questions-page__paper">
+                            来源：{item.paperTitle}
+                          </span>
+                        )}
+                      </div>
+                    }
+                    extra={
+                      <Space size={4}>
+                        <Button
+                          type="link"
+                          icon={showAnswer ? <UpOutlined /> : <DownOutlined />}
+                          onClick={() => toggleAnswer(item.wrongQuestionId)}
+                        >
+                          {showAnswer ? '收起答案' : '查看答案'}
                         </Button>
-                      </Popconfirm>
-                    </Space>
+                        <Popconfirm
+                          title="删除这道错题？"
+                          description="删除后不可恢复，后续答错会重新收录。"
+                          okText="删除"
+                          okButtonProps={{ danger: true }}
+                          cancelText="取消"
+                          onConfirm={() => void handleDelete(item)}
+                        >
+                          <Button type="link" danger icon={<DeleteOutlined />}>
+                            删除
+                          </Button>
+                        </Popconfirm>
+                      </Space>
+                    }
+                  >
+                    {/* 题号按整体分页连续编号 */}
+                    <QuestionRenderer
+                      question={item}
+                      index={(pageNum - 1) * pageSize + index + 1}
+                      showAnswer={showAnswer}
+                    />
+                    {item.lastWrongTime && (
+                      <div className="wrong-questions-page__time">
+                        最近答错：{item.lastWrongTime}
+                      </div>
+                    )}
+                  </Card>
+                )
+              })}
+            </div>
+
+            <div className="wrong-questions-page__pagination">
+              <Pagination
+                current={pageNum}
+                pageSize={pageSize}
+                total={total}
+                showSizeChanger
+                pageSizeOptions={PAGE_SIZE_OPTIONS}
+                showTotal={(count) => `共 ${count} 道错题`}
+                onChange={(page, size) => {
+                  setLoading(true)
+                  setSelectedIds(new Set())
+                  if (size !== pageSize) {
+                    setPageSize(size)
+                    setPageNum(1)
+                  } else {
+                    setPageNum(page)
                   }
-                >
-                  <QuestionRenderer question={item} index={index + 1} showAnswer={showAnswer} />
-                  {item.lastWrongTime && (
-                    <div className="wrong-questions-page__time">最近答错：{item.lastWrongTime}</div>
-                  )}
-                </Card>
-              )
-            })}
-          </div>
+                }}
+              />
+            </div>
+          </>
         )}
       </div>
 
@@ -422,7 +452,12 @@ export default function WrongQuestionsPage() {
           <Button key="cancel" onClick={() => setReassembleOpen(false)}>
             取消
           </Button>,
-          <Button key="ok" type="primary" loading={reassembling} onClick={() => void handleReassemble()}>
+          <Button
+            key="ok"
+            type="primary"
+            loading={reassembling}
+            onClick={() => void handleReassemble()}
+          >
             生成并开始答题
           </Button>,
         ]}
@@ -438,7 +473,7 @@ export default function WrongQuestionsPage() {
           >
             <Select
               placeholder="请选择错题的科目"
-              options={subjectOptions.map(({ value, label }) => ({ value, label }))}
+              options={subjects.map((subject) => ({ value: subject, label: subject }))}
               onChange={handleSubjectChange}
             />
           </Form.Item>
@@ -452,7 +487,7 @@ export default function WrongQuestionsPage() {
           <Form.Item
             label="题目数量"
             name="questionCount"
-            extra="不超过该科目下的错题数量，默认全部"
+            extra="不超过该科目下的错题数量，留空则使用全部错题"
           >
             <InputNumber min={1} style={{ width: '100%' }} />
           </Form.Item>

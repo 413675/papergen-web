@@ -3,6 +3,7 @@ import {
   App as AntdApp,
   Button,
   Card,
+  FloatButton,
   Popconfirm,
   Result,
   Space,
@@ -11,7 +12,7 @@ import {
   Tag,
   Typography,
 } from 'antd'
-import { ArrowLeftOutlined, RedoOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, RedoOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { useNavigate, useParams } from 'react-router-dom'
 import { fetchPaperResult, reopenExam } from '@/api/paper'
 import QuestionRenderer from '@/components/Question'
@@ -26,6 +27,8 @@ export default function PaperResultPage() {
   const [loading, setLoading] = useState(true)
   const [reopening, setReopening] = useState(false)
   const [loadError, setLoadError] = useState('')
+  const [activePartId, setActivePartId] = useState<number>()
+  const [tocOpen, setTocOpen] = useState(false)
 
   useEffect(() => {
     if (!paperId) {
@@ -84,6 +87,38 @@ export default function PaperResultPage() {
     )
     return map
   }, [detail])
+
+  // 滚动时高亮当前所在大题，以距页面顶部 140px 作为判定线
+  useEffect(() => {
+    if (!detail) {
+      return undefined
+    }
+    const updateActivePart = () => {
+      let current: number | undefined
+      detail.parts.forEach((part) => {
+        const element = document.getElementById(`part-${part.paperPartId}`)
+        if (element && element.getBoundingClientRect().top <= 140) {
+          current = part.paperPartId
+        }
+      })
+      setActivePartId(current ?? detail.parts[0]?.paperPartId)
+    }
+    updateActivePart()
+    window.addEventListener('scroll', updateActivePart, { passive: true })
+    window.addEventListener('resize', updateActivePart)
+    return () => {
+      window.removeEventListener('scroll', updateActivePart)
+      window.removeEventListener('resize', updateActivePart)
+    }
+  }, [detail])
+
+  // 点击目录项平滑滚动到对应大题
+  const scrollToPart = (paperPartId: number) => {
+    document.getElementById(`part-${paperPartId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setActivePartId(paperPartId)
+    // 窄屏下点击后收起目录
+    setTocOpen(false)
+  }
 
   const handleReopen = async () => {
     if (!detail) {
@@ -182,26 +217,69 @@ export default function PaperResultPage() {
         </Card>
 
         {detail.parts.map((part) => (
-          <Card
+          <div
             key={part.paperPartId}
-            variant="borderless"
-            className="paper-result-page__part"
-            title={part.title}
-            extra={part.instruction}
+            id={`part-${part.paperPartId}`}
+            className="paper-result-page__anchor"
           >
-            {part.questions.map((question) => (
-              <QuestionRenderer
-                key={question.paperQuestionId}
-                question={question}
-                index={questionNumberMap.get(question.paperQuestionId)}
-                showAnswer
-                disabled
-                value={question.userAnswer}
-              />
-            ))}
-          </Card>
+            <Card variant="borderless" className="paper-result-page__part" title={part.title} extra={part.instruction}>
+              {part.questions.map((question) => (
+                <QuestionRenderer
+                  key={question.paperQuestionId}
+                  question={question}
+                  index={questionNumberMap.get(question.paperQuestionId)}
+                  showAnswer
+                  disabled
+                  value={question.userAnswer}
+                />
+              ))}
+            </Card>
+          </div>
         ))}
       </div>
+
+      <nav
+        className={
+          tocOpen
+            ? 'paper-result-page__toc paper-result-page__toc--open'
+            : 'paper-result-page__toc'
+        }
+        aria-label="题型目录"
+      >
+        <div className="paper-result-page__toc-title">题型目录</div>
+        <ul className="paper-result-page__toc-list">
+          {detail.parts.map((part) => (
+            <li key={part.paperPartId}>
+              <button
+                type="button"
+                className={
+                  part.paperPartId === activePartId
+                    ? 'paper-result-page__toc-item paper-result-page__toc-item--active'
+                    : 'paper-result-page__toc-item'
+                }
+                onClick={() => scrollToPart(part.paperPartId)}
+              >
+                <span className="paper-result-page__toc-label">{part.title}</span>
+                <span className="paper-result-page__toc-count">{part.questions.length} 题</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {/* 窄屏下的目录开关 */}
+      <FloatButton
+        className="paper-result-page__toc-toggle"
+        icon={<UnorderedListOutlined />}
+        tooltip="题型目录"
+        onClick={() => setTocOpen((prev) => !prev)}
+      />
+
+      <FloatButton.BackTop
+        type="primary"
+        visibilityHeight={240}
+        className="paper-result-page__backtop"
+        tooltip="回到顶部"
+      />
     </div>
   )
 }

@@ -1,9 +1,26 @@
 import { useEffect, useState } from 'react'
-import { App as AntdApp, Button, Card, Popconfirm, Space, Table, Tag, Typography } from 'antd'
+import {
+  App as AntdApp,
+  Button,
+  Card,
+  Input,
+  Pagination,
+  Popconfirm,
+  Select,
+  Space,
+  Table,
+  Tag,
+  Typography,
+} from 'antd'
 import type { TableColumnsType } from 'antd'
 import { ArrowLeftOutlined, ReloadOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
-import { deletePaper, deletePapers, fetchPapers } from '@/api/paper'
+import {
+  deletePaper,
+  deletePapers,
+  fetchPaperSubjects,
+  fetchPapers,
+} from '@/api/paper'
 import type { PaperListItem, PaperUserStatus } from '@/types/paper'
 import './index.scss'
 
@@ -13,22 +30,60 @@ const STATUS_TAGS: Record<PaperUserStatus, { color: string; text: string }> = {
   submitted: { color: 'success', text: '已完成' },
 }
 
+const PAGE_SIZE_OPTIONS = [10, 20, 50]
+
 export default function PaperListPage() {
   const navigate = useNavigate()
   const { message } = AntdApp.useApp()
   const [papers, setPapers] = useState<PaperListItem[]>([])
+  const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [selectedKeys, setSelectedKeys] = useState<number[]>([])
+  const [pageNum, setPageNum] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
+  // 科目筛选与已生效的名称关键字（名称输入框内容单独保存，回车/点击搜索后才生效）
+  const [subject, setSubject] = useState<string>()
+  const [title, setTitle] = useState('')
+  const [titleInput, setTitleInput] = useState('')
+  const [subjects, setSubjects] = useState<string[]>([])
+  // 用于在页码/筛选不变时（删除后、点击刷新）重新拉取列表
+  const [reloadKey, setReloadKey] = useState(0)
 
+  const hasFilter = Boolean(subject || title)
+
+  // 科目下拉选项
   useEffect(() => {
     let alive = true
-    fetchPapers()
+    fetchPaperSubjects()
       .then((data) => {
         if (alive) {
-          setPapers(data)
+          setSubjects(data)
         }
       })
-      .catch((error: Error) => message.error(error.message))
+      .catch(() => {
+        /* 科目选项加载失败不阻塞列表 */
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  // 服务端分页列表
+  useEffect(() => {
+    let alive = true
+    fetchPapers({ pageNum, pageSize, subject, title: title || undefined })
+      .then((data) => {
+        if (!alive) {
+          return
+        }
+        setPapers(data.records)
+        setTotal(data.total)
+      })
+      .catch((error: Error) => {
+        if (alive) {
+          message.error(error.message)
+        }
+      })
       .finally(() => {
         if (alive) {
           setLoading(false)
@@ -37,26 +92,75 @@ export default function PaperListPage() {
     return () => {
       alive = false
     }
-  }, [message])
+  }, [pageNum, pageSize, subject, title, reloadKey, message])
 
-  const reload = async () => {
+  // 筛选或分页变化后重新查询，并清空勾选避免误删
+  const resetQuery = (next: () => void) => {
     setLoading(true)
-    try {
-      setPapers(await fetchPapers())
-      setSelectedKeys([])
-    } catch (error) {
-      message.error((error as Error).message)
-    } finally {
-      setLoading(false)
+    setSelectedKeys([])
+    next()
+  }
+
+  const handleSubjectChange = (value?: string) => {
+    resetQuery(() => {
+      setSubject(value)
+      setPageNum(1)
+    })
+  }
+
+  // 名称搜索（回车或点击搜索按钮触发）
+  const handleTitleSearch = (value: string) => {
+    const keyword = value.trim()
+    setTitleInput(keyword)
+    // 关键字未变化且已在第一页时不会触发请求，避免 loading 卡住
+    if (keyword === title && pageNum === 1) {
+      return
+    }
+    resetQuery(() => {
+      setTitle(keyword)
+      setPageNum(1)
+    })
+  }
+
+  const handleTitleInputChange = (value: string) => {
+    setTitleInput(value)
+    // 点击清除时立即取消名称筛选
+    if (value === '' && title !== '') {
+      handleTitleSearch('')
+    }
+  }
+
+  const clearFilters = () => {
+    setTitleInput('')
+    resetQuery(() => {
+      setSubject(undefined)
+      setTitle('')
+      setPageNum(1)
+    })
+  }
+
+  const reload = () => {
+    setLoading(true)
+    setSelectedKeys([])
+    setReloadKey((key) => key + 1)
+  }
+
+  // 删除后刷新：当前页删空且不在第一页时自动回退一页
+  const refreshAfterDelete = (deletedCount: number) => {
+    setLoading(true)
+    setSelectedKeys([])
+    if (papers.length <= deletedCount && pageNum > 1) {
+      setPageNum((prev) => Math.max(1, prev - 1))
+    } else {
+      setReloadKey((key) => key + 1)
     }
   }
 
   const handleDelete = async (record: PaperListItem) => {
     try {
       await deletePaper(record.paperId)
-      setPapers((prev) => prev.filter((item) => item.paperId !== record.paperId))
-      setSelectedKeys((prev) => prev.filter((id) => id !== record.paperId))
       message.success('试卷已删除')
+      refreshAfterDelete(1)
     } catch (error) {
       message.error((error as Error).message)
     }
@@ -66,12 +170,11 @@ export default function PaperListPage() {
     if (selectedKeys.length === 0) {
       return
     }
-    const count = selectedKeys.length
+    const ids = [...selectedKeys]
     try {
-      await deletePapers(selectedKeys)
-      setPapers((prev) => prev.filter((item) => !selectedKeys.includes(item.paperId)))
-      setSelectedKeys([])
-      message.success(`已删除 ${count} 份试卷`)
+      await deletePapers(ids)
+      message.success(`已删除 ${ids.length} 份试卷`)
+      refreshAfterDelete(ids.length)
     } catch (error) {
       message.error((error as Error).message)
     }
@@ -196,10 +299,38 @@ export default function PaperListPage() {
                 批量删除{selectedKeys.length > 0 ? `（${selectedKeys.length}）` : ''}
               </Button>
             </Popconfirm>
-            <Button icon={<ReloadOutlined />} onClick={() => void reload()} loading={loading}>
+            <Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>
               刷新
             </Button>
           </Space>
+        </div>
+
+        <div className="paper-list-page__filters">
+          <Space size={8} wrap>
+            <Select
+              allowClear
+              placeholder="全部科目"
+              style={{ width: 180 }}
+              value={subject}
+              options={subjects.map((item) => ({ value: item, label: item }))}
+              onChange={handleSubjectChange}
+            />
+            <Input.Search
+              allowClear
+              enterButton
+              placeholder="搜索试卷名称"
+              style={{ width: 280 }}
+              value={titleInput}
+              onChange={(event) => handleTitleInputChange(event.target.value)}
+              onSearch={handleTitleSearch}
+            />
+            {hasFilter && (
+              <Button type="link" onClick={clearFilters}>
+                清除筛选
+              </Button>
+            )}
+          </Space>
+          <Typography.Text type="secondary">共 {total} 份试卷</Typography.Text>
         </div>
 
         <Card variant="borderless" className="paper-list-page__card">
@@ -208,14 +339,35 @@ export default function PaperListPage() {
             columns={columns}
             dataSource={papers}
             loading={loading}
-            pagination={false}
             rowSelection={{
               selectedRowKeys: selectedKeys,
               onChange: (keys) => setSelectedKeys(keys.map(Number)),
             }}
+            pagination={false}
             locale={{ emptyText: '暂无试卷，先去生成任务导入一份吧' }}
           />
         </Card>
+
+        <div className="paper-list-page__pagination">
+          <Pagination
+            current={pageNum}
+            pageSize={pageSize}
+            total={total}
+            showSizeChanger
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            showTotal={(count) => `共 ${count} 份试卷`}
+            onChange={(page, size) => {
+              setLoading(true)
+              setSelectedKeys([])
+              if (size !== pageSize) {
+                setPageSize(size)
+                setPageNum(1)
+              } else {
+                setPageNum(page)
+              }
+            }}
+          />
+        </div>
       </div>
     </div>
   )

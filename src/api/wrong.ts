@@ -1,9 +1,14 @@
 import { request } from './http'
-import type { WrongQuestionItem } from '@/types/wrong'
+import type { PageResult } from '@/types/common'
+import type { WrongQuestionItem, WrongQuestionQuery } from '@/types/wrong'
 
-/** 我的错题列表，含答案与解析 */
-export function fetchWrongQuestions() {
-  return request<WrongQuestionItem[]>({ url: '/v1/wrong-questions', method: 'GET' })
+/** 我的错题列表，含答案与解析，支持分页与科目/来源试卷筛选 */
+export function fetchWrongQuestions(params: WrongQuestionQuery = {}) {
+  return request<PageResult<WrongQuestionItem>>({
+    url: '/v1/wrong-questions',
+    method: 'GET',
+    params,
+  })
 }
 
 /** 删除一条错题记录 */
