@@ -20,6 +20,10 @@ http.interceptors.request.use((config) => {
 
 http.interceptors.response.use(
   (response) => {
+    // 二进制下载（如导出 Word）不走统一业务码校验
+    if (response.config.responseType === 'blob') {
+      return response
+    }
     const result = response.data as ApiResult<unknown>
     if (result.code !== 200) {
       if (result.code === 401) {

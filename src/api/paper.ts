@@ -1,4 +1,5 @@
 import { request } from './http'
+import http from './http'
 import type { PageResult } from '@/types/common'
 import type {
   AnswerSaveItem,
@@ -27,6 +28,16 @@ export function fetchPaperSubjects() {
 /** 试卷精简选项，用于来源试卷筛选 */
 export function fetchPaperOptions() {
   return request<PaperOption[]>({ url: '/v1/papers/options', method: 'GET' })
+}
+
+/** 导出试卷 Word；withAnswer 为 true 时导出答案与评分标准 */
+export async function downloadPaperDocx(paperId: number, withAnswer: boolean) {
+  const response = await http.get<Blob>(`/v1/papers/${paperId}/export`, {
+    params: { answer: withAnswer },
+    responseType: 'blob',
+    timeout: 120000,
+  })
+  return response.data
 }
 
 /** 进行中答题详情，不含答案与解析 */

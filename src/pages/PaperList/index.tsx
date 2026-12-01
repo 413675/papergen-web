@@ -3,6 +3,7 @@ import {
   App as AntdApp,
   Button,
   Card,
+  Dropdown,
   Input,
   Pagination,
   Popconfirm,
@@ -18,6 +19,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   deletePaper,
   deletePapers,
+  downloadPaperDocx,
   fetchPaperSubjects,
   fetchPapers,
 } from '@/api/paper'
@@ -166,6 +168,23 @@ export default function PaperListPage() {
     }
   }
 
+  // 导出试卷或答案 Word，浏览器直接下载
+  const handleExport = async (record: PaperListItem, withAnswer: boolean) => {
+    try {
+      const blob = await downloadPaperDocx(record.paperId, withAnswer)
+      const safeTitle = (record.title || '试卷').replace(/[\\/:*?"<>|]/g, '_')
+      const suffix = withAnswer ? '答案与评分' : '试卷'
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `${safeTitle}-${suffix}.docx`
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      message.error((error as Error).message)
+    }
+  }
+
   const handleBatchDelete = async () => {
     if (selectedKeys.length === 0) {
       return
@@ -240,7 +259,7 @@ export default function PaperListPage() {
     {
       title: '操作',
       key: 'action',
-      width: 190,
+      width: 240,
       render: (_, record) => (
         <Space size={0}>
           {record.status === 'submitted' ? (
@@ -252,6 +271,17 @@ export default function PaperListPage() {
               {record.status === 'doing' ? '继续答题' : '开始答题'}
             </Button>
           )}
+          <Dropdown
+            menu={{
+              items: [
+                { key: 'paper', label: '导出试卷' },
+                { key: 'answer', label: '导出答案与评分' },
+              ],
+              onClick: ({ key }) => void handleExport(record, key === 'answer'),
+            }}
+          >
+            <Button type="link">导出</Button>
+          </Dropdown>
           <Popconfirm
             title="删除这份试卷？"
             description="试卷、答题记录及相关错题将一并删除，且不可恢复。"

@@ -14,13 +14,22 @@
     margin: 0 auto;
   }
 
+  // 顶部信息固定，滚动时始终可见
   &__header {
+    position: sticky;
+    top: 0;
+    z-index: 12;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 18px;
+    margin: 0 -16px 18px;
+    padding: 12px 16px;
+    background: rgb(255 255 255 / 94%);
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 8px 20px rgb(15 23 42 / 6%);
+    backdrop-filter: blur(10px);
   }
 
   &__meta {
@@ -51,20 +60,40 @@
     }
   }
 
-  // 大题锚点：滚动定位时留出上边距，避免贴顶
+  // 大题与单题锚点：滚动定位时避开吸顶的顶部栏
   &__anchor {
-    scroll-margin-top: 24px;
+    scroll-margin-top: 112px;
   }
 
-  // 右侧题型目录小窗
-  &__toc {
+  &__question {
+    scroll-margin-top: 112px;
+  }
+
+  // 右侧答题卡与浮钮：浮钮固定在答题卡下方，展开/收起时位置不变
+  &__side {
     position: fixed;
-    top: 96px;
+    top: 108px;
     right: 16px;
-    z-index: 9; // 低于底部交卷栏，避免遮挡
+    bottom: 80px; // 避开底部交卷栏
+    z-index: 9; // 低于吸顶头部与底部交卷栏
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 12px;
+
+    @media (max-width: 1399px) {
+      top: 84px;
+      right: 12px;
+    }
+  }
+
+  // 答题卡小窗
+  &__toc {
     box-sizing: border-box;
-    width: 184px;
-    max-height: calc(100vh - 260px);
+    flex: 0 1 auto;
+    width: 200px;
+    min-height: 0;
     padding: 12px;
     overflow: auto;
     background: rgb(255 255 255 / 96%);
@@ -72,88 +101,103 @@
     box-shadow: 0 12px 30px rgb(15 23 42 / 10%);
     backdrop-filter: blur(6px);
 
-    // 窗口较窄时默认隐藏，可通过右下角按钮展开
-    @media (max-width: 1279px) {
+    // 用户点击开关收起时隐藏
+    &--hidden {
       display: none;
     }
   }
 
-  // 窄屏展开态
-  &__toc--open {
-    @media (max-width: 1279px) {
-      display: block;
-      top: 72px;
-      right: 12px;
-      width: 176px;
-      max-height: calc(100vh - 220px);
-    }
-  }
-
-  // 目录开关按钮，仅窄屏显示
-  &__toc-toggle {
-    display: none;
-
-    @media (max-width: 1279px) {
-      right: 24px;
-      bottom: 168px;
-      display: inline-flex;
-    }
+  // 答题卡开关与回到顶部按钮
+  &__side-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 12px;
   }
 
   &__toc-title {
-    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
     font-size: 13px;
     font-weight: 600;
     color: #475569;
   }
 
-  &__toc-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  &__toc-total {
+    font-size: 12px;
+    font-weight: 500;
+    color: #94a3b8;
   }
 
-  &__toc-item {
+  // 每个大题一组格子
+  &__toc-section {
+    margin-bottom: 12px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__toc-section-title {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #64748b;
+
+    span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    span:last-child {
+      flex-shrink: 0;
+      color: #94a3b8;
+    }
+  }
+
+  // 固定 30px 格子，auto-fill 自动换行，数量多时容器内滚动
+  &__toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 30px);
+    gap: 6px;
+  }
+
+  &__toc-cell {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    padding: 6px 8px;
-    font-size: 13px;
-    color: #475569;
-    text-align: left;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 12px;
+    color: #64748b;
     cursor: pointer;
-    background: transparent;
-    border: none;
-    border-radius: 8px;
-    transition: background-color 0.2s, color 0.2s;
+    background: #eef2f7;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s;
 
     &:hover {
       color: #4f46e5;
-      background: rgb(79 70 229 / 8%);
+      border-color: #4f46e5;
     }
 
-    &--active {
+    // 已作答：绿色
+    &--done {
       font-weight: 600;
-      color: #4f46e5;
-      background: rgb(79 70 229 / 12%);
+      color: #15803d;
+      background: #e7f8ec;
+      border-color: #86efac;
+
+      &:hover {
+        color: #166534;
+        border-color: #22c55e;
+      }
     }
-  }
-
-  &__toc-label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__toc-count {
-    flex-shrink: 0;
-    font-size: 12px;
-    color: #94a3b8;
   }
 
   &__footer {
@@ -181,11 +225,5 @@
   &__saving {
     font-size: 13px;
     color: #94a3b8;
-  }
-
-  // 回到顶部浮钮，抬高避免压住底部交卷栏
-  &__backtop {
-    right: 28px;
-    bottom: 96px;
   }
 }

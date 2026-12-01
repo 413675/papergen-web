@@ -13,32 +13,13 @@ import {
   Tag,
   Typography,
 } from 'antd'
-import { ArrowLeftOutlined, CheckCircleOutlined, UnorderedListOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, CheckCircleOutlined, MenuFoldOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { useNavigate, useParams } from 'react-router-dom'
 import { fetchPractice, saveAnswers, submitExam } from '@/api/paper'
 import QuestionRenderer from '@/components/Question'
-import type { AnswerSaveItem, ExamDetail, ExamQuestion } from '@/types/paper'
+import type { AnswerSaveItem, ExamDetail } from '@/types/paper'
+import { isAnswered } from '@/utils/answer'
 import './index.scss'
-
-/** 判断单题是否已作答 */
-function isAnswered(question: ExamQuestion, value: unknown) {
-  if (value == null) {
-    return false
-  }
-  switch (question.type) {
-    case 'judge':
-      return typeof value === 'boolean'
-    case 'short_answer':
-      return typeof value === 'string' && value.trim() !== ''
-    case 'choice':
-      return Array.isArray(value) && value.length > 0
-    case 'blank':
-    case 'comprehensive':
-      return Array.isArray(value) && value.some((item) => typeof item === 'string' && item.trim() !== '')
-    default:
-      return false
-  }
-}
 
 export default function PaperDetailPage() {
   const { paperId } = useParams()
@@ -49,9 +30,10 @@ export default function PaperDetailPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  // 当前滚动定位到的大题，用于目录高亮
-  const [activePartId, setActivePartId] = useState<number>()
-  const [tocOpen, setTocOpen] = useState(false)
+  // 宽屏默认展开答题卡，窄屏默认收起
+  const [tocOpen, setTocOpen] = useState(
+    () => !window.matchMedia('(max-width: 1399px)').matches,
+  )
   const [removeCorrectedWrong, setRemoveCorrectedWrong] = useState(false)
   const timerRef = useRef<number | undefined>(undefined)
   const latestAnswersRef = useRef<Record<number, unknown>>({})
@@ -189,37 +171,13 @@ export default function PaperDetailPage() {
     return map
   }, [detail])
 
-  // 滚动时高亮当前所在大题，以距页面顶部 140px 作为判定线
-  useEffect(() => {
-    if (!detail) {
-      return undefined
+  // 点击答题卡格子平滑滚动到对应题目
+  const scrollToQuestion = (paperQuestionId: number) => {
+    document.getElementById(`question-${paperQuestionId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // 窄屏下答题卡会遮挡题目，点击后自动收起
+    if (window.matchMedia('(max-width: 1399px)').matches) {
+      setTocOpen(false)
     }
-    const updateActivePart = () => {
-      let current: number | undefined
-      detail.parts.forEach((part) => {
-        const element = document.getElementById(`part-${part.paperPartId}`)
-        if (element && element.getBoundingClientRect().top <= 140) {
-          current = part.paperPartId
-        }
-      })
-      setActivePartId(current ?? detail.parts[0]?.paperPartId)
-    }
-    updateActivePart()
-    window.addEventListener('scroll', updateActivePart, { passive: true })
-    window.addEventListener('resize', updateActivePart)
-    return () => {
-      window.removeEventListener('scroll', updateActivePart)
-      window.removeEventListener('resize', updateActivePart)
-    }
-  }, [detail])
-
-  // 点击目录项平滑滚动到对应大题
-  const scrollToPart = (paperPartId: number) => {
-    const element = document.getElementById(`part-${paperPartId}`)
-    element?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    setActivePartId(paperPartId)
-    // 窄屏下点击后收起目录
-    setTocOpen(false)
   }
 
   if (loading) {
@@ -294,13 +252,18 @@ export default function PaperDetailPage() {
               extra={part.instruction}
             >
               {part.questions.map((question) => (
-                <QuestionRenderer
+                <div
                   key={question.paperQuestionId}
-                  question={question}
-                  index={questionNumberMap.get(question.paperQuestionId)}
-                  value={answers[question.paperQuestionId]}
-                  onChange={(value) => handleChange(question.paperQuestionId, value)}
-                />
+                  id={`question-${question.paperQuestionId}`}
+                  className="paper-detail-page__question"
+                >
+                  <QuestionRenderer
+                    question={question}
+                    index={questionNumberMap.get(question.paperQuestionId)}
+                    value={answers[question.paperQuestionId]}
+                    onChange={(value) => handleChange(question.paperQuestionId, value)}
+                  />
+                </div>
               ))}
             </Card>
           </div>
@@ -333,52 +296,76 @@ export default function PaperDetailPage() {
         </div>
       </div>
 
-      {/* 右侧题型目录：宽屏显示，点击定位、滚动高亮 */}
-      {detail.parts.length > 0 && (
-        <nav
-          className={
-            tocOpen
-              ? 'paper-detail-page__toc paper-detail-page__toc--open'
-              : 'paper-detail-page__toc'
-          }
-          aria-label="题型目录"
-        >
-          <div className="paper-detail-page__toc-title">题型目录</div>
-          <ul className="paper-detail-page__toc-list">
-            {detail.parts.map((part) => (
-              <li key={part.paperPartId}>
-                <button
-                  type="button"
-                  className={
-                    activePartId === part.paperPartId
-                      ? 'paper-detail-page__toc-item paper-detail-page__toc-item--active'
-                      : 'paper-detail-page__toc-item'
-                  }
-                  onClick={() => scrollToPart(part.paperPartId)}
-                >
-                  <span className="paper-detail-page__toc-label">{part.title}</span>
-                  <span className="paper-detail-page__toc-count">{part.questions.length} 题</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      {/* 右侧答题卡与浮钮：浮钮始终排在答题卡下方 */}
+      <div className="paper-detail-page__side">
+        {detail.parts.length > 0 && (
+          <nav
+            className={
+              tocOpen
+                ? 'paper-detail-page__toc'
+                : 'paper-detail-page__toc paper-detail-page__toc--hidden'
+            }
+            aria-label="答题卡"
+          >
+            <div className="paper-detail-page__toc-title">
+              答题卡
+              <span className="paper-detail-page__toc-total">
+                {answeredCount}/{allQuestions.length}
+              </span>
+            </div>
+            {detail.parts.map((part) => {
+              const doneCount = part.questions.filter((question) =>
+                isAnswered(question, answers[question.paperQuestionId]),
+              ).length
+              return (
+                <div key={part.paperPartId} className="paper-detail-page__toc-section">
+                  <div className="paper-detail-page__toc-section-title">
+                    <span>{part.title}</span>
+                    <span>
+                      {doneCount}/{part.questions.length}
+                    </span>
+                  </div>
+                  <div className="paper-detail-page__toc-grid">
+                    {part.questions.map((question) => {
+                      const done = isAnswered(question, answers[question.paperQuestionId])
+                      return (
+                        <button
+                          key={question.paperQuestionId}
+                          type="button"
+                          className={
+                            done
+                              ? 'paper-detail-page__toc-cell paper-detail-page__toc-cell--done'
+                              : 'paper-detail-page__toc-cell'
+                          }
+                          onClick={() => scrollToQuestion(question.paperQuestionId)}
+                        >
+                          {questionNumberMap.get(question.paperQuestionId)}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })}
+          </nav>
+        )}
 
-      {/* 窄屏下的目录开关 */}
-      <FloatButton
-        className="paper-detail-page__toc-toggle"
-        icon={<UnorderedListOutlined />}
-        tooltip="题型目录"
-        onClick={() => setTocOpen((prev) => !prev)}
-      />
-
-      <FloatButton.BackTop
-        type="primary"
-        visibilityHeight={240}
-        className="paper-detail-page__backtop"
-        tooltip="回到顶部"
-      />
+        {/* 答题卡开关与回到顶部 */}
+        <div className="paper-detail-page__side-actions">
+          <FloatButton
+            style={{ position: 'relative', inset: 'auto' }}
+            icon={tocOpen ? <MenuFoldOutlined /> : <UnorderedListOutlined />}
+            tooltip={tocOpen ? '收起答题卡' : '展开答题卡'}
+            onClick={() => setTocOpen((prev) => !prev)}
+          />
+          <FloatButton.BackTop
+            type="primary"
+            visibilityHeight={240}
+            style={{ position: 'relative', inset: 'auto' }}
+            tooltip="回到顶部"
+          />
+        </div>
+      </div>
     </div>
   )
 }
