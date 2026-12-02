@@ -259,7 +259,7 @@ export default function PaperListPage() {
     {
       title: '操作',
       key: 'action',
-      width: 240,
+      width: 300,
       render: (_, record) => (
         <Space size={0}>
           {record.status === 'submitted' ? (
@@ -271,6 +271,9 @@ export default function PaperListPage() {
               {record.status === 'doing' ? '继续答题' : '开始答题'}
             </Button>
           )}
+          <Button type="link" onClick={() => navigate(`/papers/${record.paperId}/exercise`)}>
+            练习
+          </Button>
           <Dropdown
             menu={{
               items: [

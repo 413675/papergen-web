@@ -6,6 +6,7 @@ import type {
   ExamDetail,
   PaperListItem,
   PaperOption,
+  PaperPreviewDetail,
   PaperQuery,
   PaperReassembleParam,
   PaperReassembleResult,
@@ -48,6 +49,11 @@ export function fetchPractice(paperId: number) {
 /** 已完成解析详情，含答案、解析与判分 */
 export function fetchPaperResult(paperId: number) {
   return request<ExamDetail>({ url: `/v1/papers/${paperId}/result`, method: 'GET' })
+}
+
+/** 练习模式试卷内容：只读题目与答案，不产生任何答题记录 */
+export function fetchPaperPreview(paperId: number) {
+  return request<PaperPreviewDetail>({ url: `/v1/papers/${paperId}/preview`, method: 'GET' })
 }
 
 /** 保存作答（仅进行中） */

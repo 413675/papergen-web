@@ -12,10 +12,18 @@ import {
   Tag,
   Typography,
 } from 'antd'
-import { ArrowLeftOutlined, MenuFoldOutlined, RedoOutlined, UnorderedListOutlined } from '@ant-design/icons'
+import {
+  ArrowLeftOutlined,
+  MenuFoldOutlined,
+  RedoOutlined,
+  StarFilled,
+  StarOutlined,
+  UnorderedListOutlined,
+} from '@ant-design/icons'
 import { useNavigate, useParams } from 'react-router-dom'
 import { fetchPaperResult, reopenExam } from '@/api/paper'
 import QuestionRenderer from '@/components/Question'
+import { useQuestionFavorites } from '@/hooks/useQuestionFavorites'
 import type { ExamDetail } from '@/types/paper'
 import { isAnswered } from '@/utils/answer'
 import './index.scss'
@@ -90,6 +98,19 @@ export default function PaperResultPage() {
     )
     return map
   }, [detail])
+
+  // 本卷题目ID，用于批量加载收藏状态
+  const questionIds = useMemo(
+    () =>
+      allQuestions
+        .map((question) => question.questionId)
+        .filter((questionId): questionId is number => questionId != null),
+    [allQuestions],
+  )
+  const { favorites, busyQuestionId, toggleFavorite } = useQuestionFavorites(
+    questionIds,
+    detail?.paperId,
+  )
 
   // 点击答题卡格子平滑滚动到对应题目
   const scrollToQuestion = (paperQuestionId: number) => {
@@ -203,21 +224,41 @@ export default function PaperResultPage() {
             className="paper-result-page__anchor"
           >
             <Card variant="borderless" className="paper-result-page__part" title={part.title} extra={part.instruction}>
-              {part.questions.map((question) => (
-                <div
-                  key={question.paperQuestionId}
-                  id={`question-${question.paperQuestionId}`}
-                  className="paper-result-page__question"
-                >
-                  <QuestionRenderer
-                    question={question}
-                    index={questionNumberMap.get(question.paperQuestionId)}
-                    showAnswer
-                    disabled
-                    value={question.userAnswer}
-                  />
-                </div>
-              ))}
+              {part.questions.map((question) => {
+                const questionId = question.questionId
+                const favoriteQuestionId = questionId != null ? favorites[questionId] : undefined
+                return (
+                  <div
+                    key={question.paperQuestionId}
+                    id={`question-${question.paperQuestionId}`}
+                    className="paper-result-page__question"
+                  >
+                    {questionId != null && (
+                      <button
+                        type="button"
+                        className={
+                          favoriteQuestionId
+                            ? 'paper-result-page__favorite paper-result-page__favorite--active'
+                            : 'paper-result-page__favorite'
+                        }
+                        title={favoriteQuestionId ? '取消收藏' : '收藏本题'}
+                        aria-label={favoriteQuestionId ? '取消收藏' : '收藏本题'}
+                        disabled={busyQuestionId === questionId}
+                        onClick={() => void toggleFavorite(questionId)}
+                      >
+                        {favoriteQuestionId ? <StarFilled /> : <StarOutlined />}
+                      </button>
+                    )}
+                    <QuestionRenderer
+                      question={question}
+                      index={questionNumberMap.get(question.paperQuestionId)}
+                      showAnswer
+                      disabled
+                      value={question.userAnswer}
+                    />
+                  </div>
+                )
+              })}
             </Card>
           </div>
         ))}

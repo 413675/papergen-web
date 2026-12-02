@@ -2,9 +2,11 @@ import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import HomePage from '@/pages/HomePage'
 import AiChatPage from '@/pages/AiChat'
+import FavoritesPage from '@/pages/Favorites'
 import GenerationTasksPage from '@/pages/GenerationTasks'
 import LoginPage from '@/pages/LoginPage'
 import PaperDetailPage from '@/pages/PaperDetail'
+import PaperExercisePage from '@/pages/PaperExercise'
 import PaperListPage from '@/pages/PaperList'
 import PaperResultPage from '@/pages/PaperResult'
 import RegisterPage from '@/pages/RegisterPage'
@@ -91,10 +93,26 @@ export default function AppRouter() {
           }
         />
         <Route
+          path="/papers/:paperId/exercise"
+          element={
+            <ProtectedRoute>
+              <PaperExercisePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/wrong-questions"
           element={
             <ProtectedRoute>
               <WrongQuestionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/favorites"
+          element={
+            <ProtectedRoute>
+              <FavoritesPage />
             </ProtectedRoute>
           }
         />

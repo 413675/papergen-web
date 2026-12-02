@@ -4,6 +4,7 @@ import {
   FileTextOutlined,
   LogoutOutlined,
   RobotOutlined,
+  StarOutlined,
   ThunderboltOutlined,
   WarningOutlined,
 } from '@ant-design/icons'
@@ -25,6 +26,7 @@ const MODULES: ModuleItem[] = [
   { icon: <ThunderboltOutlined />, title: '生成任务', desc: '导入 JSON，自动生成试卷', path: '/generation/tasks' },
   { icon: <FileTextOutlined />, title: '试卷管理', desc: '继续答题、查看解析与错题', path: '/papers' },
   { icon: <WarningOutlined />, title: '错题本', desc: '按知识点回顾错题', path: '/wrong-questions' },
+  { icon: <StarOutlined />, title: '收藏夹', desc: '按收藏夹回顾收藏的题目', path: '/favorites' },
 ]
 
 const ROLE_LABELS: Record<string, string> = {

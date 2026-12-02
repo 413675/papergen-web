@@ -91,6 +91,13 @@ export interface ExamDetail {
   parts: ExamPart[]
 }
 
+/** 练习模式试卷内容：无答卷、无判分，退出即丢失 */
+export interface PaperPreviewDetail extends Omit<ExamDetail, 'examRecordId' | 'status' | 'score'> {
+  examRecordId?: number
+  status: string
+  score?: number
+}
+
 export interface AnswerSaveItem {
   paperQuestionId: number
   userAnswer: unknown
