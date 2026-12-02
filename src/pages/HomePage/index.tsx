@@ -54,8 +54,8 @@ export default function HomePage() {
   }
 
   const displayName = user?.displayName || user?.username || ''
-  // 未登录时使用公共体验账号（user_id = 0）
-  const isGuest = !user || user.sysUserId === 0
+  // 未登录或匿名访客账号（登录名 guest_ 开头）都按体验身份展示
+  const isGuest = !user || user.sysUserId === 0 || user.username.startsWith('guest_')
 
   return (
     <Layout className="home-layout">
@@ -70,7 +70,7 @@ export default function HomePage() {
         <Space size={16}>
           <span className="home-user">
             {displayName || '加载中'}
-            {user && <em className="home-user__role">{ROLE_LABELS[user.role] ?? user.role}</em>}
+            {user && !isGuest && <em className="home-user__role">{ROLE_LABELS[user.role] ?? user.role}</em>}
           </span>
           {isGuest ? (
             <Button
