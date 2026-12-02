@@ -1,0 +1,13 @@
+.result-mark {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+
+  &--correct {
+    color: #16a34a;
+  }
+
+  &--wrong {
+    color: #dc2626;
+  }
+}

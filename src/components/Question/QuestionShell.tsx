@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Tag } from 'antd'
+import ResultMark from '@/components/ResultMark'
 import './index.scss'
 
 interface QuestionShellProps {
@@ -46,6 +47,8 @@ export default function QuestionShell({
         {index != null && <span className="question__index">{index}.</span>}
         <div className="question__stem">{stem}</div>
         {score != null && <Tag className="question__score">{score} 分</Tag>}
+        {isCorrect === 1 && <ResultMark status="correct" className="question__result-mark" />}
+        {isCorrect === 0 && <ResultMark status="wrong" className="question__result-mark" />}
       </div>
       {children}
       {showAnswer && userAnswer != null && (

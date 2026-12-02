@@ -43,6 +43,12 @@
     border: 0;
   }
 
+  // 解析页的大号对错标记，与题干首行对齐
+  &__result-mark {
+    flex: none;
+    margin-top: 1px;
+  }
+
   &__meta {
     margin: 4px 0 0 26px;
     font-size: 12px;
