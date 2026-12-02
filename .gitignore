@@ -25,3 +25,6 @@ dist-ssr
 
 # 本地截图预览
 .shots
+
+# 本地样式校验工具
+.preview

@@ -237,26 +237,22 @@
   }
 }
 
-/* 从答题卡跳到题目：目标题目先渗一层朱砂底，左侧压一道竖线，再退回原样 */
+/* 从答题卡跳到题目：目标题目渗一层朱砂底，再自己退回去 */
 @keyframes pg-flash-question {
   0% {
     background-color: rgb(168 66 47 / 0%);
-    box-shadow: inset 3px 0 0 0 rgb(168 66 47 / 0%);
   }
 
   12% {
     background-color: rgb(168 66 47 / 13%);
-    box-shadow: inset 3px 0 0 0 var(--pg-accent);
   }
 
   55% {
     background-color: rgb(168 66 47 / 9%);
-    box-shadow: inset 3px 0 0 0 var(--pg-accent);
   }
 
   100% {
     background-color: rgb(168 66 47 / 0%);
-    box-shadow: inset 3px 0 0 0 rgb(168 66 47 / 0%);
   }
 }
 
