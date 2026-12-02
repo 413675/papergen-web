@@ -150,7 +150,7 @@ export default function PaperExercisePage() {
                 {detail.title}
               </Typography.Title>
               <Space size={8} className="paper-exercise-page__meta">
-                {detail.subject && <Tag color="blue">{detail.subject}</Tag>}
+                {detail.subject && <Tag>{detail.subject}</Tag>}
                 <Tag color="orange">练习模式 · 不保存记录</Tag>
                 <span>共 {allQuestions.length} 题</span>
               </Space>
@@ -168,7 +168,7 @@ export default function PaperExercisePage() {
 
         {detail.parts.map((part) => (
           <div key={part.paperPartId} className="paper-exercise-page__part">
-            <Card variant="borderless" title={part.title} extra={part.instruction}>
+            <Card title={part.title} extra={part.instruction}>
               {part.questions.map((question) => {
                 const questionId = question.questionId
                 const favoriteQuestionId = questionId != null ? favorites[questionId] : undefined

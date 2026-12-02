@@ -1,19 +1,9 @@
 import { useState } from 'react'
-import {
-  Alert,
-  App as AntdApp,
-  Button,
-  Card,
-  Input,
-  Modal,
-  Space,
-  Spin,
-  Typography,
-  Upload,
-} from 'antd'
+import { Alert, App as AntdApp, Button, Card, Input, Modal, Spin, Typography, Upload } from 'antd'
 import type { UploadProps } from 'antd'
-import { ArrowLeftOutlined, CopyOutlined, DownloadOutlined, InboxOutlined, RobotOutlined } from '@ant-design/icons'
+import { CopyOutlined, DownloadOutlined, InboxOutlined, RobotOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
+import PageHeader from '@/components/PageHeader'
 import { importPaper } from '@/api/generation'
 import { IMPORT_PROMPT } from './importPrompt'
 import './index.scss'
@@ -64,35 +54,26 @@ export default function GenerationTasksPage() {
   return (
     <div className="generation-page">
       <div className="generation-page__inner">
-        <div className="generation-page__header">
-          <Space size={12}>
-            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/')}>
-              返回
-            </Button>
-            <div>
-              <Typography.Title level={4} style={{ margin: 0 }}>
-                生成任务
-              </Typography.Title>
-              <Typography.Text type="secondary">
-                导入试卷文件，自动生成草稿试卷
-              </Typography.Text>
-            </div>
-          </Space>
-          <Space size={8}>
-            <Button icon={<RobotOutlined />} onClick={() => setPromptOpen(true)}>
-              复制 AI 提示词
-            </Button>
-            <Button
-              icon={<DownloadOutlined />}
-              href="/templates/paper-import-template.json"
-              download="paper-import-template.json"
-            >
-              下载模板
-            </Button>
-          </Space>
-        </div>
+        <PageHeader
+          title="生成任务"
+          desc="导入试卷 JSON，自动生成一份可作答的草稿试卷"
+          extra={
+            <>
+              <Button icon={<RobotOutlined />} onClick={() => setPromptOpen(true)}>
+                复制 AI 提示词
+              </Button>
+              <Button
+                icon={<DownloadOutlined />}
+                href="/templates/paper-import-template.json"
+                download="paper-import-template.json"
+              >
+                下载模板
+              </Button>
+            </>
+          }
+        />
 
-        <Card variant="borderless" className="generation-card">
+        <Card className="generation-card">
           <Spin spinning={uploading} tip="正在解析并生成试卷...">
             <Upload.Dragger {...uploadProps}>
               <p className="ant-upload-drag-icon">

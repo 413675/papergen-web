@@ -2,22 +2,14 @@
   min-height: 100vh;
   // 底部留出固定分页条的高度
   padding: 28px 20px 96px;
-  background: #f5f7fb;
+  background: var(--pg-bg);
 
   &__inner {
-    max-width: 1120px;
+    max-width: 1200px;
     margin: 0 auto;
   }
 
-  &__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-
+  // 筛选条：一条带边框的工具栏，不浮起来
   &__filters {
     display: flex;
     flex-wrap: wrap;
@@ -25,27 +17,83 @@
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 14px;
-    padding: 12px 16px;
-    background: #fff;
-    border-radius: 14px;
-    box-shadow: 0 8px 24px rgb(15 23 42 / 4%);
+    padding: 10px 14px;
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-radius);
   }
 
   &__card {
-    border-radius: 16px;
-    box-shadow: 0 12px 30px rgb(15 23 42 / 6%);
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-radius);
+
+    .ant-card-body {
+      padding: 0;
+    }
   }
 
   &__title {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  &__name {
+    overflow: hidden;
     font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // 学科退成小字注释，不用彩色标签
+  &__subject {
+    flex: none;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 18px;
+    color: var(--pg-text-3);
+    background: var(--pg-primary-soft);
+    border-radius: 2px;
+  }
+
+  // 状态用文字 + 色点，比整块标签轻
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--pg-text-2);
+
+    &::before {
+      width: 5px;
+      height: 5px;
+      content: '';
+      background: var(--pg-text-4);
+      border-radius: 50%;
+    }
+
+    &--doing {
+      color: var(--pg-accent);
+
+      &::before {
+        background: var(--pg-accent);
+      }
+    }
+
+    &--submitted {
+      color: var(--pg-success);
+
+      &::before {
+        background: var(--pg-success);
+      }
+    }
   }
 
   &__score {
     font-weight: 600;
-    color: #4f46e5;
+    color: var(--pg-accent);
   }
 
   // 分页条固定在浏览器底部
@@ -58,8 +106,7 @@
     display: flex;
     justify-content: center;
     padding: 10px 20px;
-    background: rgb(255 255 255 / 94%);
-    border-top: 1px solid #e2e8f0;
-    backdrop-filter: blur(6px);
+    background: var(--pg-surface);
+    border-top: 1px solid var(--pg-border);
   }
 }

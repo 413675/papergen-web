@@ -1,7 +1,7 @@
 .paper-detail-page {
   min-height: 100vh;
   padding: 28px 20px 120px;
-  background: #f5f7fb;
+  background: var(--pg-bg);
 
   &--loading {
     display: flex;
@@ -24,17 +24,15 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin: 0 -16px 18px;
-    padding: 12px 16px;
-    background: rgb(255 255 255 / 94%);
-    border-radius: 0 0 16px 16px;
-    box-shadow: 0 8px 20px rgb(15 23 42 / 6%);
-    backdrop-filter: blur(10px);
+    margin: 0 -20px 18px;
+    padding: 10px 20px;
+    background: var(--pg-surface);
+    border-bottom: 1px solid var(--pg-border);
   }
 
   &__meta {
     font-size: 13px;
-    color: #64748b;
+    color: var(--pg-text-2);
   }
 
   &__progress {
@@ -42,13 +40,13 @@
     align-items: center;
     gap: 12px;
     font-size: 13px;
-    color: #475569;
+    color: var(--pg-text-2);
   }
 
   &__part {
     margin-bottom: 16px;
-    border-radius: 16px;
-    box-shadow: 0 12px 30px rgb(15 23 42 / 6%);
+    border-radius: var(--pg-radius);
+    box-shadow: none;
 
     .ant-card-head-title {
       font-weight: 600;
@@ -56,7 +54,7 @@
 
     .ant-card-extra {
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--pg-text-3);
     }
   }
 
@@ -65,8 +63,14 @@
     scroll-margin-top: 112px;
   }
 
+  // 题目容器：从答题卡跳转过来时短暂染色，标出落点
   &__question {
     scroll-margin-top: 112px;
+    border-radius: var(--pg-radius);
+
+    &--flash {
+      animation: pg-flash-question 1.8s ease-out;
+    }
   }
 
   // 右侧答题卡与浮钮：浮钮固定在答题卡下方，展开/收起时位置不变
@@ -96,10 +100,9 @@
     min-height: 0;
     padding: 12px;
     overflow: auto;
-    background: rgb(255 255 255 / 96%);
-    border-radius: 14px;
-    box-shadow: 0 12px 30px rgb(15 23 42 / 10%);
-    backdrop-filter: blur(6px);
+    background: var(--pg-surface);
+    border-radius: var(--pg-radius);
+    box-shadow: var(--pg-shadow);
 
     // 用户点击开关收起时隐藏
     &--hidden {
@@ -121,13 +124,13 @@
     margin-bottom: 10px;
     font-size: 13px;
     font-weight: 600;
-    color: #475569;
+    color: var(--pg-text-2);
   }
 
   &__toc-total {
     font-size: 12px;
     font-weight: 500;
-    color: #94a3b8;
+    color: var(--pg-text-3);
   }
 
   // 每个大题一组格子
@@ -145,7 +148,7 @@
     justify-content: space-between;
     margin-bottom: 6px;
     font-size: 12px;
-    color: #64748b;
+    color: var(--pg-text-2);
 
     span:first-child {
       overflow: hidden;
@@ -155,7 +158,7 @@
 
     span:last-child {
       flex-shrink: 0;
-      color: #94a3b8;
+      color: var(--pg-text-3);
     }
   }
 
@@ -174,29 +177,36 @@
     height: 30px;
     padding: 0;
     font-size: 12px;
-    color: #64748b;
+    color: var(--pg-text-2);
     cursor: pointer;
-    background: #eef2f7;
-    border: 1px solid #e2e8f0;
-    border-radius: 7px;
+    background: var(--pg-sunken);
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-radius);
     transition: color 0.2s, background-color 0.2s, border-color 0.2s;
 
     &:hover {
-      color: #4f46e5;
-      border-color: #4f46e5;
+      color: var(--pg-accent);
+      border-color: var(--pg-accent);
     }
 
     // 已作答：绿色
     &--done {
       font-weight: 600;
-      color: #15803d;
-      background: #e7f8ec;
-      border-color: #86efac;
+      color: var(--pg-success);
+      background: var(--pg-success-soft);
+      border-color: var(--pg-success-line);
 
       &:hover {
-        color: #166534;
-        border-color: #22c55e;
+        color: var(--pg-success);
+        border-color: var(--pg-success-line);
       }
+    }
+
+    // 刚点过的格子：朱砂描边闪一下，和右侧题目呼应
+    &--flash {
+      position: relative;
+      z-index: 1;
+      animation: pg-flash-cell 1.8s ease-out;
     }
   }
 
@@ -212,18 +222,65 @@
     justify-content: center;
     gap: 16px 24px;
     padding: 14px 20px;
-    background: rgb(255 255 255 / 92%);
-    border-top: 1px solid #e2e8f0;
-    backdrop-filter: blur(6px);
+    background: var(--pg-surface);
+    border-top: 1px solid var(--pg-border);
 
     .ant-checkbox-wrapper {
       font-size: 13px;
-      color: #475569;
+      color: var(--pg-text-2);
     }
   }
 
   &__saving {
     font-size: 13px;
-    color: #94a3b8;
+    color: var(--pg-text-3);
+  }
+}
+
+/* 从答题卡跳到题目：目标题目先渗一层朱砂底，左侧压一道竖线，再退回原样 */
+@keyframes pg-flash-question {
+  0% {
+    background-color: rgb(168 66 47 / 0%);
+    box-shadow: inset 3px 0 0 0 rgb(168 66 47 / 0%);
+  }
+
+  12% {
+    background-color: rgb(168 66 47 / 13%);
+    box-shadow: inset 3px 0 0 0 var(--pg-accent);
+  }
+
+  55% {
+    background-color: rgb(168 66 47 / 9%);
+    box-shadow: inset 3px 0 0 0 var(--pg-accent);
+  }
+
+  100% {
+    background-color: rgb(168 66 47 / 0%);
+    box-shadow: inset 3px 0 0 0 rgb(168 66 47 / 0%);
+  }
+}
+
+/* 对应的答题卡格子同步闪一下，把「点了哪一格」和「落到哪一题」连起来 */
+@keyframes pg-flash-cell {
+  0% {
+    box-shadow: 0 0 0 0 rgb(168 66 47 / 42%);
+    transform: scale(1);
+  }
+
+  30% {
+    box-shadow: 0 0 0 4px rgb(168 66 47 / 12%);
+    transform: scale(1.1);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgb(168 66 47 / 0%);
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-detail-page__question--flash,
+  .paper-detail-page__toc-cell--flash {
+    animation: none;
   }
 }

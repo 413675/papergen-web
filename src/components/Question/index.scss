@@ -1,11 +1,10 @@
+/* 题目区：按卷面组织，用分隔线而不是嵌套卡片 */
 .question {
-  padding: 16px 18px;
-  border-radius: 12px;
-  border: 1px solid #eef2f7;
-  background: #fff;
+  position: relative;
+  padding: 18px 0;
 
   & + & {
-    margin-top: 12px;
+    border-top: 1px solid var(--pg-border);
   }
 
   &__head {
@@ -16,74 +15,83 @@
 
   &__index {
     flex: none;
+    min-width: 18px;
+    font-family: var(--pg-font-mono);
+    font-size: 14px;
     font-weight: 600;
-    color: #4f46e5;
+    line-height: 1.8;
+    color: var(--pg-accent);
   }
 
   &__stem {
     flex: 1;
     font-size: 15px;
-    line-height: 1.7;
-    color: #0f172a;
+    line-height: 1.85;
+    color: var(--pg-text);
     white-space: pre-wrap;
   }
 
+  // 分值退成辅助信息，不做彩色标签
   &__score {
     flex: none;
+    padding: 0;
     margin-inline-end: 0;
-    color: #4f46e5;
-    background: #eef2ff;
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--pg-text-3);
+    background: transparent;
+    border: 0;
   }
 
   &__meta {
-    margin: 8px 0 0 24px;
+    margin: 4px 0 0 26px;
     font-size: 12px;
-    color: #94a3b8;
+    letter-spacing: 0.04em;
+    color: var(--pg-text-3);
   }
 
   &__analysis {
     display: flex;
-    gap: 8px;
-    margin-top: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
+    gap: 10px;
+    margin: 14px 0 0 26px;
+    padding: 12px 14px;
     font-size: 13px;
-    line-height: 1.7;
-    color: #475569;
-    background: #f8fafc;
+    line-height: 1.8;
+    color: var(--pg-text-2);
+    background: var(--pg-sunken);
+    border-left: 2px solid var(--pg-accent-line);
   }
 
   &__label {
     flex: none;
     font-weight: 600;
-    color: #4f46e5;
+    color: var(--pg-accent);
   }
 
   &__verdict {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 10px;
+    gap: 12px;
+    margin: 12px 0 0 26px;
     font-size: 13px;
-    color: #475569;
+    color: var(--pg-text-2);
   }
 
   &__earned {
     font-weight: 600;
-    color: #4f46e5;
+    color: var(--pg-text);
   }
 }
 
 .question-user-answer {
   display: flex;
-  gap: 8px;
-  margin: 10px 0 0 24px;
-  padding: 10px 12px;
-  border-radius: 8px;
+  gap: 10px;
+  margin: 12px 0 0 26px;
+  padding: 2px 0 2px 14px;
   font-size: 13px;
-  line-height: 1.7;
-  color: #334155;
-  background: #f1f5f9;
+  line-height: 1.8;
+  color: var(--pg-text);
+  border-left: 2px solid var(--pg-border-strong);
 
   &__text {
     flex: 1;
@@ -95,7 +103,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 8px 0 0 24px;
+  margin: 10px 0 0 26px;
 
   &__input {
     width: 180px;
@@ -103,68 +111,74 @@
 }
 
 .question-textarea {
-  margin: 8px 0 0 24px;
-  width: calc(100% - 24px);
+  margin: 10px 0 0 26px;
+  width: calc(100% - 26px);
 }
 
+/* 选项：字母用描边小方块，选中时换成朱砂实底 */
 .question-options {
-  margin: 10px 0 0 24px;
+  margin: 8px 0 0 26px;
   padding: 0;
   list-style: none;
 
   &__item {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
-    padding: 6px 10px;
+    padding: 5px 10px 5px 8px;
     border: 1px solid transparent;
-    border-radius: 8px;
-    line-height: 1.6;
-    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    border-left: 2px solid transparent;
+    border-radius: var(--pg-radius);
+    line-height: 1.7;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 
     & + & {
-      margin-top: 4px;
-    }
-
-    &--selected {
-      background: #eef2ff;
-    }
-
-    &--correct {
-      color: #047857;
-      background: #ecfdf5;
-    }
-
-    &--wrong {
-      color: #b91c1c;
-      background: #fef2f2;
+      margin-top: 0;
     }
 
     &--clickable {
       cursor: pointer;
-      background: #fff;
-      border-color: #eef0f5;
 
       &:hover {
-        background: #f7f8ff;
-        border-color: #dbe1ff;
+        background: var(--pg-sunken);
+      }
+    }
+
+    &--selected {
+      background: var(--pg-accent-soft);
+      border-left-color: var(--pg-accent);
+
+      .question-options__key {
+        color: var(--pg-surface);
+        background: var(--pg-accent);
+        border-color: var(--pg-accent);
       }
 
-      // 作答模式下用品牌色描边和实心选项标识，和悬停区分开
-      &.question-options__item--selected {
-        background: #eef2ff;
-        border-color: #4f46e5;
-        box-shadow: 0 0 0 3px rgb(79 70 229 / 10%);
+      .question-options__content {
+        color: var(--pg-text);
+      }
+    }
 
-        .question-options__key {
-          color: #fff;
-          background: #4f46e5;
-        }
+    &--correct {
+      color: var(--pg-success);
+      border-left-color: var(--pg-success);
 
-        .question-options__content {
-          font-weight: 600;
-          color: #312e81;
-        }
+      .question-options__key {
+        color: var(--pg-success);
+        background: transparent;
+        border-color: var(--pg-success-line);
+      }
+    }
+
+    &--wrong {
+      color: var(--pg-danger);
+      background: var(--pg-danger-soft);
+      border-left-color: var(--pg-danger);
+
+      .question-options__key {
+        color: var(--pg-danger);
+        background: transparent;
+        border-color: var(--pg-danger-line);
       }
     }
   }
@@ -174,25 +188,31 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    font-size: 13px;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    font-size: 12px;
     font-weight: 600;
-    color: #475569;
-    background: #f1f5f9;
-    transition: background 0.18s ease, color 0.18s ease;
+    color: var(--pg-text-2);
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border-strong);
+    border-radius: 3px;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  &__content {
+    flex: 1;
+    color: var(--pg-text);
   }
 }
 
 .question-answer {
-  margin: 10px 0 0 24px;
-  padding: 10px 12px;
-  border-radius: 8px;
+  margin: 12px 0 0 26px;
+  padding: 2px 0 2px 14px;
   font-size: 13px;
-  line-height: 1.7;
-  color: #047857;
-  background: #ecfdf5;
+  line-height: 1.8;
+  color: var(--pg-success);
+  border-left: 2px solid var(--pg-success-line);
 
   &__title {
     margin-bottom: 2px;
@@ -213,44 +233,51 @@
   }
 }
 
+/* 判断题：方形选项，和选择题保持一致的量感 */
 .question-judge {
   display: flex;
-  gap: 10px;
-  margin: 10px 0 0 24px;
+  gap: 8px;
+  margin: 10px 0 0 26px;
 
   &__item {
-    padding: 4px 14px;
-    border-radius: 999px;
-    border: 1px solid #e2e8f0;
+    min-width: 76px;
+    padding: 6px 18px;
     font-size: 13px;
-    color: #475569;
-    background: #f8fafc;
+    color: var(--pg-text-2);
+    text-align: center;
     cursor: default;
-
-    &--correct {
-      border-color: #34d399;
-      color: #047857;
-      background: #ecfdf5;
-    }
-
-    &--selected {
-      border-color: #a5b4fc;
-      color: #4338ca;
-      background: #eef2ff;
-    }
-
-    &--wrong {
-      border-color: #fca5a5;
-      color: #b91c1c;
-      background: #fef2f2;
-    }
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border-strong);
+    border-radius: var(--pg-radius);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 
     &--clickable {
       cursor: pointer;
 
       &:hover {
-        border-color: #a5b4fc;
+        border-color: var(--pg-primary);
+        color: var(--pg-text);
       }
+    }
+
+    &--selected {
+      font-weight: 600;
+      color: var(--pg-accent);
+      background: var(--pg-accent-soft);
+      border-color: var(--pg-accent);
+    }
+
+    &--correct {
+      font-weight: 600;
+      color: var(--pg-success);
+      border-color: var(--pg-success-line);
+    }
+
+    &--wrong {
+      font-weight: 600;
+      color: var(--pg-danger);
+      background: var(--pg-danger-soft);
+      border-color: var(--pg-danger-line);
     }
 
     &:disabled {
@@ -259,23 +286,23 @@
   }
 }
 
+/* 材料题：左侧竖线标注引用范围 */
 .question-material {
-  margin: 10px 0 0 24px;
-  padding: 12px 14px;
-  border-left: 3px solid #a5b4fc;
-  border-radius: 6px;
+  margin: 10px 0 0 26px;
+  padding: 12px 16px;
   font-size: 13px;
-  line-height: 1.8;
-  color: #475569;
-  background: #f8fafc;
+  line-height: 1.9;
+  color: var(--pg-text-2);
+  background: var(--pg-sunken);
+  border-left: 2px solid var(--pg-border-strong);
   white-space: pre-wrap;
 }
 
 .question-sub {
-  margin: 10px 0 0 24px;
+  margin: 10px 0 0 26px;
 
   &__item + &__item {
-    margin-top: 10px;
+    margin-top: 14px;
   }
 
   &__head {
@@ -283,8 +310,8 @@
     align-items: flex-start;
     gap: 6px;
     font-size: 14px;
-    line-height: 1.7;
-    color: #0f172a;
+    line-height: 1.8;
+    color: var(--pg-text);
   }
 
   &__stem {
@@ -294,21 +321,21 @@
   &__score {
     flex: none;
     font-size: 12px;
-    color: #94a3b8;
+    color: var(--pg-text-3);
   }
 
   &__answer {
     margin-top: 4px;
     font-size: 13px;
-    line-height: 1.7;
-    color: #047857;
+    line-height: 1.8;
+    color: var(--pg-success);
   }
 
   &__user {
     margin-top: 4px;
     font-size: 13px;
-    line-height: 1.7;
-    color: #475569;
+    line-height: 1.8;
+    color: var(--pg-text-2);
     white-space: pre-wrap;
   }
 }

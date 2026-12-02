@@ -13,9 +13,12 @@ import RegisterPage from '@/pages/RegisterPage'
 import WrongQuestionsPage from '@/pages/WrongQuestions'
 import { tokenStorage } from '@/utils/token'
 
-/** 需要登录的页面，未登录跳转登录页 */
+/**
+ * 页面均允许直接访问：未登录时后端按公共体验账号（user_id = 0）处理，
+ * 不再强制跳转登录页。
+ */
 function ProtectedRoute({ children }: { children: ReactNode }) {
-  return tokenStorage.get() ? children : <Navigate to="/login" replace />
+  return children
 }
 
 /** 已登录用户不再进入登录/注册页 */
@@ -23,7 +26,7 @@ function GuestRoute({ children }: { children: ReactNode }) {
   return tokenStorage.get() ? <Navigate to="/" replace /> : children
 }
 
-/** 路由表：/login、/register 仅游客可访问，/ 需要登录 */
+/** 路由表：/login、/register 仅游客可访问，其余页面游客与登录用户都可访问 */
 export default function AppRouter() {
   return (
     <BrowserRouter>

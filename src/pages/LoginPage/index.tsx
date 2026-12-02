@@ -55,7 +55,7 @@ export default function LoginPage() {
   return (
     <AuthLayout
       title="登录"
-      subtitle="使用账号密码登录，首次使用请先注册"
+      subtitle="使用账号密码登录；不登录也可以直接体验"
       footer={
         <>
           还没有账号？<Link to="/register">立即注册</Link>
@@ -111,6 +111,10 @@ export default function LoginPage() {
 
         <Button type="primary" htmlType="submit" block loading={submitting}>
           登录
+        </Button>
+        {/* 公共体验账号入口：无需注册登录，直接使用 */}
+        <Button block style={{ marginTop: 12 }} onClick={() => navigate('/', { replace: true })}>
+          不登录，直接体验
         </Button>
       </Form>
     </AuthLayout>

@@ -1,13 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { App as AntdApp, Button, Card, Col, Layout, Row, Space, Tag, Typography } from 'antd'
-import {
-  FileTextOutlined,
-  LogoutOutlined,
-  RobotOutlined,
-  StarOutlined,
-  ThunderboltOutlined,
-  WarningOutlined,
-} from '@ant-design/icons'
+import { useEffect, useState } from 'react'
+import { App as AntdApp, Button, Layout, Space } from 'antd'
+import { LoginOutlined, LogoutOutlined, RightOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { fetchCurrentUser, logout } from '@/api/auth'
 import type { UserInfo } from '@/types/auth'
@@ -15,18 +8,18 @@ import { tokenStorage } from '@/utils/token'
 import './index.scss'
 
 interface ModuleItem {
-  icon: ReactNode
   title: string
   desc: string
+  note: string
   path?: string
 }
 
 const MODULES: ModuleItem[] = [
-  { icon: <RobotOutlined />, title: 'AI 导卷', desc: '上传任意文件，AI 生成可答题试卷', path: '/ai' },
-  { icon: <ThunderboltOutlined />, title: '生成任务', desc: '导入 JSON，自动生成试卷', path: '/generation/tasks' },
-  { icon: <FileTextOutlined />, title: '试卷管理', desc: '继续答题、查看解析与错题', path: '/papers' },
-  { icon: <WarningOutlined />, title: '错题本', desc: '按知识点回顾错题', path: '/wrong-questions' },
-  { icon: <StarOutlined />, title: '收藏夹', desc: '按收藏夹回顾收藏的题目', path: '/favorites' },
+  { title: 'AI 导卷', desc: '上传任意文件，AI 生成可答题试卷', note: '支持 PDF / Word / 图片', path: '/ai' },
+  { title: '生成任务', desc: '导入 JSON，自动生成试卷', note: '批量导入', path: '/generation/tasks' },
+  { title: '试卷管理', desc: '继续答题、查看解析与错题', note: '全部试卷', path: '/papers' },
+  { title: '错题本', desc: '按学科回顾做错的题目', note: '自动归档', path: '/wrong-questions' },
+  { title: '收藏夹', desc: '按收藏夹回顾收藏的题目', note: '按夹归类', path: '/favorites' },
 ]
 
 const ROLE_LABELS: Record<string, string> = {
@@ -61,50 +54,76 @@ export default function HomePage() {
   }
 
   const displayName = user?.displayName || user?.username || ''
+  // 未登录时使用公共体验账号（user_id = 0）
+  const isGuest = !user || user.sysUserId === 0
 
   return (
     <Layout className="home-layout">
       <Layout.Header className="home-header">
         <div className="home-brand">
-          <img className="home-brand__logo" src="/paper-logo.svg" alt="试卷助手" />
-          <span>试卷助手</span>
+          <img className="home-brand__logo" src="/paper-logo.svg" alt="" />
+          <span className="home-brand__name">试卷助手</span>
+          <span className="home-brand__divider" />
+          <span className="home-brand__sub">PaperGen</span>
         </div>
+
         <Space size={16}>
-          <Space size={8} className="home-user">
-            <span>{displayName || '加载中...'}</span>
-            {user && <Tag color="blue">{ROLE_LABELS[user.role] ?? user.role}</Tag>}
-          </Space>
-          <Button type="text" className="home-logout" icon={<LogoutOutlined />} onClick={handleLogout}>
-            退出
-          </Button>
+          <span className="home-user">
+            {displayName || '加载中'}
+            {user && <em className="home-user__role">{ROLE_LABELS[user.role] ?? user.role}</em>}
+          </span>
+          {isGuest ? (
+            <Button
+              type="text"
+              size="small"
+              icon={<LoginOutlined />}
+              onClick={() => navigate('/login')}
+            >
+              登录
+            </Button>
+          ) : (
+            <Button type="text" size="small" icon={<LogoutOutlined />} onClick={handleLogout}>
+              退出
+            </Button>
+          )}
         </Space>
       </Layout.Header>
 
       <Layout.Content className="home-content">
-        <Card className="home-welcome" variant="borderless">
-          <Typography.Title level={3} style={{ marginBottom: 4 }}>
-            欢迎回来，{displayName || '同学'}
-          </Typography.Title>
-          <Typography.Text type="secondary">
-            上传试卷文件即可生成试卷，这里会展示你的试卷与生成任务。
-          </Typography.Text>
-        </Card>
+        <div className="home-intro">
+          <p className="home-intro__eyebrow">工作台</p>
+          <h1 className="home-intro__title">
+            {isGuest ? '欢迎体验试卷助手' : `欢迎回来，${displayName || '同学'}`}
+          </h1>
+          <p className="home-intro__desc">
+            从导入一份资料开始，剩下的交给它：生成试卷、在线作答、判分与错题归档。
+          </p>
+        </div>
 
-        <Row gutter={[16, 16]}>
-          {MODULES.map((module) => (
-            <Col key={module.title} xs={24} sm={12} lg={8}>
-              <Card
+        <ol className="home-modules">
+          {MODULES.map((module, index) => (
+            <li key={module.title}>
+              <button
+                type="button"
                 className="home-module"
-                hoverable={Boolean(module.path)}
+                disabled={!module.path}
                 onClick={() => module.path && navigate(module.path)}
               >
-                <div className="home-module__icon">{module.icon}</div>
-                <div className="home-module__title">{module.title}</div>
-                <div className="home-module__desc">{module.desc}</div>
-              </Card>
-            </Col>
+                <span className="home-module__index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="home-module__title">{module.title}</span>
+                <span className="home-module__desc">{module.desc}</span>
+                <span className="home-module__note">{module.note}</span>
+                <RightOutlined className="home-module__arrow" />
+              </button>
+            </li>
           ))}
-        </Row>
+        </ol>
+
+        <p className="home-foot">
+          {isGuest
+            ? '当前为公共体验账号，数据由所有游客共用；登录后数据归属个人账号。'
+            : '试卷、答题记录与错题均保存在你的账号下，换设备登录可继续。'}
+        </p>
       </Layout.Content>
     </Layout>
   )

@@ -6,7 +6,6 @@ import {
   DeleteOutlined,
   FileTextOutlined,
   PaperClipOutlined,
-  RobotOutlined,
   SendOutlined,
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
@@ -175,22 +174,25 @@ export default function AiChatPage() {
     <div className="ai-page">
       <div className="ai-page__inner">
         <div className="ai-page__header">
-          <Space size={12}>
-            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/')}>
-              返回
+          <div className="ai-page__header-main">
+            <button
+              type="button"
+              className="ai-page__back"
+              aria-label="返回"
+              onClick={() => navigate('/')}
+            >
+              <ArrowLeftOutlined />
+            </button>
+            <div className="ai-page__title">
+              <h1>AI 导卷</h1>
+              <p>上传资料，生成一份可作答的试卷</p>
+            </div>
+          </div>
+          <Popconfirm title="清空后会忘记之前的文件与需求，确定吗？" onConfirm={handleClear}>
+            <Button size="small" icon={<DeleteOutlined />}>
+              清空记忆
             </Button>
-            <Space size={8}>
-              <RobotOutlined className="ai-page__title-icon" />
-              <Typography.Title level={4} style={{ margin: 0 }}>
-                AI 导卷
-              </Typography.Title>
-            </Space>
-          </Space>
-          <Space size={8}>
-            <Popconfirm title="清空后会忘记之前的文件与需求，确定吗？" onConfirm={handleClear}>
-              <Button icon={<DeleteOutlined />}>清空记忆</Button>
-            </Popconfirm>
-          </Space>
+          </Popconfirm>
         </div>
 
         <div className="ai-page__chat" ref={listRef}>

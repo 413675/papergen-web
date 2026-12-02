@@ -35,6 +35,9 @@ export default function PaperDetailPage() {
     () => !window.matchMedia('(max-width: 1399px)').matches,
   )
   const [removeCorrectedWrong, setRemoveCorrectedWrong] = useState(false)
+  // 点击答题卡后短暂标记目标题目，帮助定位
+  const [flashId, setFlashId] = useState<number | null>(null)
+  const flashTimerRef = useRef<number | undefined>(undefined)
   const timerRef = useRef<number | undefined>(undefined)
   const latestAnswersRef = useRef<Record<number, unknown>>({})
 
@@ -171,14 +174,24 @@ export default function PaperDetailPage() {
     return map
   }, [detail])
 
-  // 点击答题卡格子平滑滚动到对应题目
+  // 点击答题卡格子平滑滚动到对应题目，并高亮目标题目
   const scrollToQuestion = (paperQuestionId: number) => {
     document.getElementById(`question-${paperQuestionId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+    // 先清空再设置，保证连续点同一题也能重播高亮动画
+    window.clearTimeout(flashTimerRef.current)
+    setFlashId(null)
+    window.requestAnimationFrame(() => setFlashId(paperQuestionId))
+    flashTimerRef.current = window.setTimeout(() => setFlashId(null), 1800)
+
     // 窄屏下答题卡会遮挡题目，点击后自动收起
     if (window.matchMedia('(max-width: 1399px)').matches) {
       setTocOpen(false)
     }
   }
+
+  // 卸载时清掉高亮计时器
+  useEffect(() => () => window.clearTimeout(flashTimerRef.current), [])
 
   if (loading) {
     return (
@@ -217,7 +230,7 @@ export default function PaperDetailPage() {
                 {detail.title}
               </Typography.Title>
               <Space size={8} className="paper-detail-page__meta">
-                {detail.subject && <Tag color="blue">{detail.subject}</Tag>}
+                {detail.subject && <Tag>{detail.subject}</Tag>}
                 <span>共 {allQuestions.length} 题</span>
                 <span>总分 {detail.totalScore} 分</span>
               </Space>
@@ -246,7 +259,6 @@ export default function PaperDetailPage() {
             className="paper-detail-page__anchor"
           >
             <Card
-              variant="borderless"
               className="paper-detail-page__part"
               title={part.title}
               extra={part.instruction}
@@ -255,7 +267,11 @@ export default function PaperDetailPage() {
                 <div
                   key={question.paperQuestionId}
                   id={`question-${question.paperQuestionId}`}
-                  className="paper-detail-page__question"
+                  className={
+                    flashId === question.paperQuestionId
+                      ? 'paper-detail-page__question paper-detail-page__question--flash'
+                      : 'paper-detail-page__question'
+                  }
                 >
                   <QuestionRenderer
                     question={question}
@@ -328,15 +344,18 @@ export default function PaperDetailPage() {
                   <div className="paper-detail-page__toc-grid">
                     {part.questions.map((question) => {
                       const done = isAnswered(question, answers[question.paperQuestionId])
+                      const cellClass = ['paper-detail-page__toc-cell']
+                      if (done) {
+                        cellClass.push('paper-detail-page__toc-cell--done')
+                      }
+                      if (flashId === question.paperQuestionId) {
+                        cellClass.push('paper-detail-page__toc-cell--flash')
+                      }
                       return (
                         <button
                           key={question.paperQuestionId}
                           type="button"
-                          className={
-                            done
-                              ? 'paper-detail-page__toc-cell paper-detail-page__toc-cell--done'
-                              : 'paper-detail-page__toc-cell'
-                          }
+                          className={cellClass.join(' ')}
                           onClick={() => scrollToQuestion(question.paperQuestionId)}
                         >
                           {questionNumberMap.get(question.paperQuestionId)}

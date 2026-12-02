@@ -182,7 +182,7 @@ export default function PaperResultPage() {
                 {detail.title}
               </Typography.Title>
               <Space size={8} className="paper-result-page__meta">
-                {detail.subject && <Tag color="blue">{detail.subject}</Tag>}
+                {detail.subject && <Tag>{detail.subject}</Tag>}
                 <span>交卷时间：{detail.submittedAt ?? '-'}</span>
               </Space>
             </div>
@@ -200,7 +200,7 @@ export default function PaperResultPage() {
           </Popconfirm>
         </div>
 
-        <Card variant="borderless" className="paper-result-page__summary">
+        <Card className="paper-result-page__summary">
           <Statistic
             title="本次得分"
             value={detail.score}
@@ -210,7 +210,7 @@ export default function PaperResultPage() {
           <div className="paper-result-page__stats">
             <Tag color="success">正确 {stats.correct}</Tag>
             <Tag color="error">错误 {stats.wrong}</Tag>
-            <Tag color="processing">待批改 {stats.pending}</Tag>
+            <Tag>待批改 {stats.pending}</Tag>
           </div>
           <Typography.Text type="secondary" className="paper-result-page__tip">
             客观题已自动判分，答错的题目已加入错题库；简答题与大题需人工批改。
@@ -223,7 +223,7 @@ export default function PaperResultPage() {
             id={`part-${part.paperPartId}`}
             className="paper-result-page__anchor"
           >
-            <Card variant="borderless" className="paper-result-page__part" title={part.title} extra={part.instruction}>
+            <Card className="paper-result-page__part" title={part.title} extra={part.instruction}>
               {part.questions.map((question) => {
                 const questionId = question.questionId
                 const favoriteQuestionId = questionId != null ? favorites[questionId] : undefined

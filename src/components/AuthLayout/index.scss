@@ -1,92 +1,143 @@
 .auth-page {
-  min-height: 100vh;
   display: flex;
+  min-height: 100vh;
+  background: var(--pg-surface);
+}
+
+/* 左侧：深墨色区块，承载产品说明 */
+.auth-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 44%;
+  max-width: 520px;
+  padding: 40px 48px;
+  color: #eae7e0;
+  background: #232220;
+
+  // 用极细的斜线纹理代替渐变和光斑
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 2.4%) 0 1px,
+    transparent 1px 9px
+  );
+
+  @media (max-width: 900px) {
+    display: none;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  &__mark {
+    width: 14px;
+    height: 14px;
+    background: var(--pg-accent);
+  }
+
+  &__eyebrow {
+    margin: 0 0 18px;
+    font-family: var(--pg-font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #8b857a;
+  }
+
+  &__title {
+    margin: 0 0 32px;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+    color: #f5f3ee;
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 13px;
+      line-height: 1.9;
+      color: #a9a296;
+
+      // 朱砂小方块做条目符号
+      &::before {
+        position: absolute;
+        top: 0.72em;
+        left: 0;
+        width: 6px;
+        height: 6px;
+        content: '';
+        background: var(--pg-accent);
+      }
+    }
+  }
+
+  &__foot {
+    margin: 0;
+    padding-top: 20px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: #6d675d;
+    border-top: 1px solid rgb(255 255 255 / 8%);
+  }
+}
+
+/* 右侧：表单区 */
+.auth-main {
+  display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #e0f2fe 100%);
+  padding: 48px 24px;
+  background: var(--pg-surface);
 }
 
-.auth-decor {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.55;
+.auth-form {
+  width: 100%;
+  max-width: 352px;
 
-  &--one {
-    width: 420px;
-    height: 420px;
-    background: #a5b4fc;
-    top: -120px;
-    right: -80px;
+  &__head {
+    margin-bottom: 28px;
+
+    h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--pg-text);
+    }
+
+    p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--pg-text-2);
+    }
   }
 
-  &--two {
-    width: 360px;
-    height: 360px;
-    background: #7dd3fc;
-    bottom: -140px;
-    left: -60px;
+  // 表单字段之间留呼吸，不靠大圆角卡片分隔
+  .ant-form-item {
+    margin-bottom: 18px;
   }
-}
-
-.auth-card {
-  position: relative;
-  width: 420px;
-  max-width: 100%;
-  padding: 36px 32px 28px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
-
-  h2 {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 600;
-    color: #0f172a;
-  }
-}
-
-.auth-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 28px;
-
-  h1 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    color: #0f172a;
-  }
-
-  p {
-    margin: 2px 0 0;
-    font-size: 12px;
-    color: #64748b;
-  }
-}
-
-.auth-logo {
-  width: 44px;
-  height: 44px;
-  display: block;
-  object-fit: contain;
-}
-
-.auth-subtitle {
-  margin: 6px 0 20px;
-  font-size: 13px;
-  color: #64748b;
 }
 
 .auth-footer {
-  margin-top: 8px;
-  text-align: center;
+  margin-top: 22px;
+  padding-top: 18px;
   font-size: 13px;
-  color: #64748b;
+  color: var(--pg-text-2);
+  text-align: left;
+  border-top: 1px solid var(--pg-border);
 }

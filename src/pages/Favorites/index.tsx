@@ -16,14 +16,13 @@ import {
 } from 'antd'
 import type { TableColumnsType } from 'antd'
 import {
-  ArrowLeftOutlined,
   DeleteOutlined,
   FolderOutlined,
   ReloadOutlined,
   StarFilled,
   StarOutlined,
 } from '@ant-design/icons'
-import { useNavigate } from 'react-router-dom'
+import PageHeader from '@/components/PageHeader'
 import {
   fetchFavoriteDetail,
   fetchFavoriteFolders,
@@ -53,7 +52,6 @@ const TYPE_COLORS: Record<string, string> = {
 const PAGE_SIZE_OPTIONS = [10, 20, 50]
 
 export default function FavoritesPage() {
-  const navigate = useNavigate()
   const { message } = AntdApp.useApp()
   const [folders, setFolders] = useState<FavoriteFolder[]>([])
   const [foldersLoading, setFoldersLoading] = useState(true)
@@ -251,36 +249,27 @@ export default function FavoritesPage() {
   return (
     <div className="favorites-page">
       <div className="favorites-page__inner">
-        <div className="favorites-page__header">
-          <Space size={12}>
-            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/')}>
-              返回
+        <PageHeader
+          title="收藏夹"
+          desc={`共 ${totalCount} 道收藏${activeFolder ? `，当前：${activeFolder.name}` : ''}`}
+          extra={
+            <Button
+              icon={<ReloadOutlined />}
+              loading={loading || foldersLoading}
+              onClick={() => {
+                setLoading(true)
+                setReloadKey((key) => key + 1)
+                setFoldersLoading(true)
+                setFolderReloadKey((key) => key + 1)
+              }}
+            >
+              刷新
             </Button>
-            <div>
-              <Typography.Title level={4} style={{ margin: 0 }}>
-                收藏夹
-              </Typography.Title>
-              <Typography.Text type="secondary">
-                共 {totalCount} 道收藏{activeFolder ? `，当前：${activeFolder.name}` : ''}
-              </Typography.Text>
-            </div>
-          </Space>
-          <Button
-            icon={<ReloadOutlined />}
-            loading={loading || foldersLoading}
-            onClick={() => {
-              setLoading(true)
-              setReloadKey((key) => key + 1)
-              setFoldersLoading(true)
-              setFolderReloadKey((key) => key + 1)
-            }}
-          >
-            刷新
-          </Button>
-        </div>
+          }
+        />
 
         <div className="favorites-page__body">
-          <Card variant="borderless" className="favorites-page__folders">
+          <Card className="favorites-page__folders">
             <div className="favorites-page__folders-title">收藏夹</div>
             <button
               type="button"
@@ -338,7 +327,7 @@ export default function FavoritesPage() {
               <Typography.Text type="secondary">共 {total} 道</Typography.Text>
             </div>
 
-            <Card variant="borderless" className="favorites-page__table">
+            <Card className="favorites-page__table">
               <Table<FavoriteQuestionItem>
                 rowKey="favoriteQuestionId"
                 columns={columns}
@@ -349,6 +338,7 @@ export default function FavoritesPage() {
                 locale={{
                   emptyText: (
                     <Empty
+                      image={Empty.PRESENTED_IMAGE_SIMPLE}
                       description={
                         searchText ? '没有匹配的收藏题目' : '还没有收藏题目，可在题目处收藏'
                       }
@@ -399,7 +389,7 @@ export default function FavoritesPage() {
               <Tag color={TYPE_COLORS[detail.type] ?? 'default'}>
                 {TYPE_LABELS[detail.type] ?? detail.type}
               </Tag>
-              {detail.subject && <Tag color="blue">{detail.subject}</Tag>}
+              {detail.subject && <Tag>{detail.subject}</Tag>}
               <Tag>{detail.folderName || '默认收藏夹'}</Tag>
               {detail.paperTitle && <Tag color="geekblue">来源：{detail.paperTitle}</Tag>}
               {detail.favoriteTime && (
@@ -426,7 +416,7 @@ export default function FavoritesPage() {
             </div>
           </>
         ) : (
-          <Empty description="未找到收藏题目" />
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="未找到收藏题目" />
         )}
       </Drawer>
     </div>

@@ -1,10 +1,12 @@
+@use './styles/tokens';
+
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
-    sans-serif;
-  color: #0f172a;
-  background: #f5f7fb;
+  font-family: var(--pg-font);
+  color: var(--pg-text);
+  background: var(--pg-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -21,5 +23,100 @@ body,
 
 body {
   margin: 0;
-  background: #f5f7fb;
+  background: var(--pg-bg);
+  color: var(--pg-text);
 }
+
+::selection {
+  background: rgb(168 66 47 / 16%);
+}
+
+/* 细滚动条，配合纸面底色 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d9d3c7;
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c4bcad;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+a {
+  color: var(--pg-accent);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--pg-accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* antd 细节收敛：去掉实心按钮的浮起投影 */
+.ant-btn-primary {
+  box-shadow: none;
+}
+
+.ant-card {
+  box-shadow: none;
+}
+
+.ant-tag {
+  margin-inline-end: 0;
+}
+
+/* 表格头用淡纸色，和正文分开 */
+.ant-table-thead > tr > th {
+  font-weight: 500 !important;
+  letter-spacing: 0.02em;
+}
+
+/* 提示条：淡纸底配一条侧边色线，不用整块深色 */
+.ant-alert {
+  border-radius: var(--pg-radius);
+}
+
+.ant-alert-info {
+  background: var(--pg-sunken) !important;
+  border-color: var(--pg-border) !important;
+
+  .ant-alert-icon {
+    color: var(--pg-text-3);
+  }
+}
+
+.ant-alert-description {
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--pg-text-2);
+}
+
+/* 分页：当前页用描边 + 加粗，不用实心色块 */
+.ant-pagination .ant-pagination-item-active {
+  font-weight: 600;
+  background: transparent;
+  border-color: var(--pg-primary);
+
+  a {
+    color: var(--pg-text) !important;
+  }
+}
+
+/* 空状态文字压低对比，别抢正文 */
+.ant-empty-description {
+  font-size: 13px;
+  color: var(--pg-text-3);
+}
+

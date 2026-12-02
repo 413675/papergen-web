@@ -2,20 +2,11 @@
   min-height: 100vh;
   // 底部留出固定分页条的高度
   padding: 28px 20px 96px;
-  background: #f5f7fb;
+  background: var(--pg-bg);
 
   &__inner {
-    max-width: 1200px;
+    max-width: 1160px;
     margin: 0 auto;
-  }
-
-  &__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
   }
 
   &__body {
@@ -32,8 +23,8 @@
   &__folders {
     flex-shrink: 0;
     width: 220px;
-    border-radius: 16px;
-    box-shadow: 0 12px 30px rgb(15 23 42 / 6%);
+    border-radius: var(--pg-radius);
+    box-shadow: none;
 
     .ant-card-body {
       padding: 10px;
@@ -48,7 +39,7 @@
     padding: 6px 10px 10px;
     font-size: 13px;
     font-weight: 600;
-    color: #475569;
+    color: var(--pg-text-2);
   }
 
   &__folder-item {
@@ -58,25 +49,25 @@
     width: 100%;
     padding: 8px 10px;
     font-size: 13px;
-    color: #475569;
+    color: var(--pg-text-2);
     text-align: left;
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--pg-radius);
     transition: background-color 0.2s, color 0.2s;
 
     &:hover {
-      background: #f1f5f9;
+      background: var(--pg-sunken);
     }
 
     &--active {
       font-weight: 600;
-      color: #4338ca;
-      background: #eef2ff;
+      color: var(--pg-accent-hover);
+      background: var(--pg-accent-soft);
 
       &:hover {
-        background: #eef2ff;
+        background: var(--pg-accent-soft);
       }
     }
 
@@ -90,7 +81,7 @@
     .count {
       flex-shrink: 0;
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--pg-text-3);
     }
   }
 
@@ -108,15 +99,14 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 12px 16px;
-    background: #fff;
-    border-radius: 14px;
-    box-shadow: 0 8px 24px rgb(15 23 42 / 4%);
+    padding: 10px 14px;
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-radius);
   }
 
   &__table {
-    border-radius: 16px;
-    box-shadow: 0 12px 30px rgb(15 23 42 / 6%);
+    border-radius: var(--pg-radius);
 
     .ant-card-body {
       padding: 4px 8px 8px;
@@ -132,9 +122,8 @@
     display: flex;
     justify-content: center;
     padding: 10px 20px;
-    background: rgb(255 255 255 / 94%);
-    border-top: 1px solid #e2e8f0;
-    backdrop-filter: blur(6px);
+    background: var(--pg-surface);
+    border-top: 1px solid var(--pg-border);
   }
 
   &__detail-loading {
@@ -153,7 +142,7 @@
 
   &__detail-time {
     font-size: 12px;
-    color: #94a3b8;
+    color: var(--pg-text-3);
   }
 
   &__detail-actions {
@@ -161,6 +150,6 @@
     justify-content: flex-end;
     margin-top: 16px;
     padding-top: 16px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--pg-border);
   }
 }

@@ -2,20 +2,11 @@
   min-height: 100vh;
   // 底部留出固定分页条的高度
   padding: 28px 20px 96px;
-  background: #f5f7fb;
+  background: var(--pg-bg);
 
   &__inner {
     max-width: 960px;
     margin: 0 auto;
-  }
-
-  &__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
   }
 
   &__filters {
@@ -25,21 +16,20 @@
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 14px;
-    padding: 12px 16px;
-    background: #fff;
-    border-radius: 14px;
-    box-shadow: 0 8px 24px rgb(15 23 42 / 4%);
+    padding: 10px 14px;
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-radius);
   }
 
   &__list {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
   }
 
   &__item {
-    border-radius: 16px;
-    box-shadow: 0 12px 30px rgb(15 23 42 / 6%);
+    border-radius: var(--pg-radius);
   }
 
   &__meta {
@@ -50,13 +40,13 @@
   }
 
   &__paper {
-    color: rgb(0 0 0 / 45%);
+    color: var(--pg-text-3);
     font-size: 13px;
   }
 
   &__time {
     margin-top: 10px;
-    color: rgb(0 0 0 / 45%);
+    color: var(--pg-text-3);
     font-size: 12px;
   }
 
@@ -69,9 +59,8 @@
     display: flex;
     justify-content: center;
     padding: 10px 20px;
-    background: rgb(255 255 255 / 94%);
-    border-top: 1px solid #e2e8f0;
-    backdrop-filter: blur(6px);
+    background: var(--pg-surface);
+    border-top: 1px solid var(--pg-border);
   }
 
   &__empty,
@@ -80,6 +69,6 @@
     justify-content: center;
     padding: 48px 0;
     background: #fff;
-    border-radius: 16px;
+    border-radius: var(--pg-radius);
   }
 }

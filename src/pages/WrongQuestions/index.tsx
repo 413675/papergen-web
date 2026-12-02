@@ -18,7 +18,6 @@ import {
   Typography,
 } from 'antd'
 import {
-  ArrowLeftOutlined,
   DeleteOutlined,
   DownOutlined,
   PlusOutlined,
@@ -26,6 +25,7 @@ import {
   UpOutlined,
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
+import PageHeader from '@/components/PageHeader'
 import { fetchPaperOptions, fetchPaperSubjects, reassemblePaper } from '@/api/paper'
 import { deleteWrongQuestion, deleteWrongQuestions, fetchWrongQuestions } from '@/api/wrong'
 import QuestionRenderer from '@/components/Question'
@@ -249,55 +249,45 @@ export default function WrongQuestionsPage() {
   return (
     <div className="wrong-questions-page">
       <div className="wrong-questions-page__inner">
-        <div className="wrong-questions-page__header">
-          <Space size={12}>
-            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/')}>
-              返回
-            </Button>
-            <div>
-              <Typography.Title level={4} style={{ margin: 0 }}>
-                错题本
-              </Typography.Title>
-              <Typography.Text type="secondary">
-                共 {total} 道错题{hasFilter ? '（已筛选）' : ''}
-                ，按最近错误时间排序，可展开查看答案与解析
-              </Typography.Text>
-            </div>
-          </Space>
-          <Space size={8}>
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              disabled={subjects.length === 0}
-              onClick={openReassembleModal}
-            >
-              重组试卷
-            </Button>
-            <Popconfirm
-              title={`删除选中的 ${selectedIds.size} 道错题？`}
-              description="删除后不可恢复，后续答错会重新收录。"
-              okText="删除"
-              okButtonProps={{ danger: true }}
-              cancelText="取消"
-              onConfirm={() => void handleBatchDelete()}
-            >
-              <Button danger disabled={selectedIds.size === 0}>
-                批量删除{selectedIds.size > 0 ? `（${selectedIds.size}）` : ''}
+        <PageHeader
+          title="错题本"
+          desc={`共 ${total} 道错题${hasFilter ? '（已筛选）' : ''}，按最近错误时间排序，可展开查看答案与解析`}
+          extra={
+            <>
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                disabled={subjects.length === 0}
+                onClick={openReassembleModal}
+              >
+                重组试卷
               </Button>
-            </Popconfirm>
-            <Button
-              icon={<ReloadOutlined />}
-              onClick={() => {
-                setLoading(true)
-                setSelectedIds(new Set())
-                setReloadKey((key) => key + 1)
-              }}
-              loading={loading}
-            >
-              刷新
-            </Button>
-          </Space>
-        </div>
+              <Popconfirm
+                title={`删除选中的 ${selectedIds.size} 道错题？`}
+                description="删除后不可恢复，后续答错会重新收录。"
+                okText="删除"
+                okButtonProps={{ danger: true }}
+                cancelText="取消"
+                onConfirm={() => void handleBatchDelete()}
+              >
+                <Button danger disabled={selectedIds.size === 0}>
+                  批量删除{selectedIds.size > 0 ? `（${selectedIds.size}）` : ''}
+                </Button>
+              </Popconfirm>
+              <Button
+                icon={<ReloadOutlined />}
+                onClick={() => {
+                  setLoading(true)
+                  setSelectedIds(new Set())
+                  setReloadKey((key) => key + 1)
+                }}
+                loading={loading}
+              >
+                刷新
+              </Button>
+            </>
+          }
+        />
 
         <div className="wrong-questions-page__filters">
           <Space size={8} wrap>
@@ -337,14 +327,14 @@ export default function WrongQuestionsPage() {
           </div>
         ) : total === 0 ? (
           hasFilter ? (
-            <Card variant="borderless" className="wrong-questions-page__empty">
-              <Empty description="当前筛选条件下没有错题">
+            <Card className="wrong-questions-page__empty">
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="当前筛选条件下没有错题">
                 <Button onClick={clearFilters}>清除筛选</Button>
               </Empty>
             </Card>
           ) : (
-            <Card variant="borderless" className="wrong-questions-page__empty">
-              <Empty description="还没有错题，交卷后答错的客观题会自动收录到这里" />
+            <Card className="wrong-questions-page__empty">
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="还没有错题，交卷后答错的客观题会自动收录到这里" />
             </Card>
           )
         ) : (
@@ -355,7 +345,6 @@ export default function WrongQuestionsPage() {
                 return (
                   <Card
                     key={item.wrongQuestionId}
-                    variant="borderless"
                     className="wrong-questions-page__item"
                     title={
                       <div className="wrong-questions-page__meta">
@@ -366,7 +355,7 @@ export default function WrongQuestionsPage() {
                         <Tag color={TYPE_COLORS[item.type] ?? 'default'}>
                           {TYPE_LABELS[item.type] ?? item.type}
                         </Tag>
-                        {item.subject && <Tag color="blue">{item.subject}</Tag>}
+                        {item.subject && <Tag>{item.subject}</Tag>}
                         <Tag color="error">错 {item.wrongCount} 次</Tag>
                         {item.mastered === 1 && <Tag color="success">已掌握</Tag>}
                         {item.paperTitle && (

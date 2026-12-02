@@ -1,0 +1,52 @@
+/*
+ * 设计变量：纸本 / 墨色 / 朱砂
+ * 整体取印刷品的质感——米白纸底、墨色骨架、朱砂批注色，
+ * 用 1px 边框划分层次，不用大圆角和大面积投影。
+ */
+:root {
+  /* 表面 */
+  --pg-bg: #f2f0eb;
+  --pg-surface: #fff;
+  --pg-sunken: #faf9f6;
+  --pg-border: #e5e0d6;
+  --pg-border-strong: #d5cec1;
+
+  /* 文字 */
+  --pg-text: #1f1d1a;
+  --pg-text-2: #6b665d;
+  --pg-text-3: #948d81;
+  --pg-text-4: #b3aca0;
+
+  /* 主色：墨 */
+  --pg-primary: #2f2d2a;
+  --pg-primary-hover: #46433f;
+  --pg-primary-active: #1a1917;
+  --pg-primary-soft: #ece9e3;
+
+  /* 强调色：朱砂 */
+  --pg-accent: #a8422f;
+  --pg-accent-hover: #8e3626;
+  --pg-accent-soft: #f7ede9;
+  --pg-accent-line: #d9b3a8;
+
+  /* 语义 */
+  --pg-success: #2f6b46;
+  --pg-success-soft: #e9f1ea;
+  --pg-success-line: #a9c8b5;
+  --pg-danger: #b23a2c;
+  --pg-danger-soft: #f8eae6;
+  --pg-danger-line: #dba99f;
+  --pg-warning: #96661a;
+  --pg-warning-soft: #f8f0dd;
+
+  /* 形状 */
+  --pg-radius: 4px;
+  --pg-radius-lg: 6px;
+  --pg-shadow-sm: 0 1px 2px rgb(31 29 26 / 4%);
+  --pg-shadow: 0 1px 3px rgb(31 29 26 / 5%), 0 8px 20px -16px rgb(31 29 26 / 22%);
+
+  /* 字体 */
+  --pg-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --pg-font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+}
